@@ -18,3 +18,9 @@ Everything here waits on Alex.
 - Does SWISH work on the classroom computers and network?
 - One session for topics 1 and 2, or split them?
 - How is the demo tied back to Java afterwards, if at all?
+
+## Shader dry run
+- How much shader experience does Alex already have from Godot? If a lot, another subject may make a better dry run.
+- Build a roadmap with the AI first, or start from the one in the repo?
+- Does Shadertoy run on the classroom computers, if the dry run ever becomes a class activity?
+- Which new steps from the dry run go into the learning loop?

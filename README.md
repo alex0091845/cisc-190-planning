@@ -17,6 +17,10 @@ Everything here is a working draft. Nothing is decided unless a page says so.
 | [demo/prolog/roadmap.md](demo/prolog/roadmap.md) | A course-style outline of Prolog topics for absolute beginners |
 | [demo/prolog/topic-01-facts-and-questions.md](demo/prolog/topic-01-facts-and-questions.md) | Plan for the first demo topic |
 | [demo/prolog/topic-02-rules.md](demo/prolog/topic-02-rules.md) | Plan for the second demo topic |
+| [demo/shaders/README.md](demo/shaders/README.md) | Material for Alex's own dry run on shaders (Shadertoy), before the Prolog demo |
+| [demo/shaders/roadmap.md](demo/shaders/roadmap.md) | A course-style outline of shader topics for absolute beginners |
+| [demo/shaders/topic-01-pixels-and-color.md](demo/shaders/topic-01-pixels-and-color.md) | Subject matter for the first shader topic |
+| [demo/shaders/topic-02-drawing-a-circle.md](demo/shaders/topic-02-drawing-a-circle.md) | Subject matter for the second shader topic |
 | [open-questions.md](open-questions.md) | Everything still waiting on a decision |
 
 ## How we work in this repo
