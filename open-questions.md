@@ -1,0 +1,20 @@
+# Open questions
+
+Everything here waits on Alex.
+
+## Course
+- What's the third arrow in the learning loop? ("Use it in something you build" was one suggestion.)
+- What goes in the student memory file, and who keeps it up to date?
+- Agent mode, Ask mode, or inline completions with the memory pasted at the top: which do students use for the explain loop?
+- Do completions write the student's explanation for them? Test before relying on that approach.
+- Is Arena AI safe to recommend, given the research-use concern?
+- Does district IT confirm data protection for Microsoft Copilot on student accounts?
+- Which labs replace the pixel-heavy ones? (On hold while Alex brainstorms.)
+
+## Prolog demo
+- Live in class, recorded ahead of time, or both?
+- Build the roadmap live with the AI, or show it ready-made?
+- Does Alex's demo memory file mention his Java background?
+- Does SWISH work on the classroom computers and network?
+- One session for topics 1 and 2, or split them?
+- How is the demo tied back to Java afterwards, if at all?
