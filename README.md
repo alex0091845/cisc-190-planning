@@ -21,6 +21,7 @@ Everything here is a working draft. Nothing is decided unless a page says so.
 | [demo/shaders/roadmap.md](demo/shaders/roadmap.md) | A course-style outline of shader topics for absolute beginners |
 | [demo/shaders/topic-01-pixels-and-color.md](demo/shaders/topic-01-pixels-and-color.md) | Subject matter for the first shader topic |
 | [demo/shaders/topic-02-drawing-a-circle.md](demo/shaders/topic-02-drawing-a-circle.md) | Subject matter for the second shader topic |
+| [drill-game/README.md](drill-game/README.md) | Prototype of a quick two-sided Java drill game (open `drill-game/index.html` in a browser) |
 | [open-questions.md](open-questions.md) | Everything still waiting on a decision |
 
 ## How we work in this repo

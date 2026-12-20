@@ -1,0 +1,297 @@
+// Card decks for Java quick drills.
+//
+// Every deck asks one kind of question with two sides, so a student can focus
+// on one idea at a time. To add a topic, add another deck to this list.
+//
+// Each card:
+//   code    the Java to show (a ____ marks a blank to fill in)
+//   answer  "left" or "right" (which side is correct)
+//   why     one line shown after a miss
+// A deck's question, left and right labels apply to all of its cards.
+
+var DECKS = [
+  {
+    id: "return",
+    name: "Return values",
+    question: "You call this method. Should you store the result in a variable?",
+    left: "Store it",
+    right: "Don't store it",
+    cards: [
+      {
+        code: `public static int square(int n) {
+    return n * n;
+}
+
+// You call:
+square(5);`,
+        answer: "left",
+        why: "It returns an int (25). If you don't store or use it, the 25 is thrown away."
+      },
+      {
+        code: `public static void greet(String name) {
+    System.out.println("Hi, " + name);
+}
+
+// You call:
+greet("Ana");`,
+        answer: "right",
+        why: "void means nothing comes back. It prints, but printing is not returning."
+      },
+      {
+        code: `public static double half(double x) {
+    return x / 2;
+}
+
+// You call:
+half(9.0);`,
+        answer: "left",
+        why: "It returns a double (4.5). Store it, or that value is lost."
+      },
+      {
+        code: `public static void printSum(int a, int b) {
+    System.out.println(a + b);
+}
+
+// You call:
+printSum(2, 3);`,
+        answer: "right",
+        why: "It shows 5 on the screen, but it's void, so there is nothing to store."
+      },
+      {
+        code: `public static boolean isEven(int n) {
+    return n % 2 == 0;
+}
+
+// You call:
+isEven(7);`,
+        answer: "left",
+        why: "It returns a boolean (false here). Keep it so you can use it, like in an if."
+      },
+      {
+        code: `public static String shout(String word) {
+    return word.toUpperCase() + "!";
+}
+
+// You call:
+shout("hey");`,
+        answer: "left",
+        why: "It returns a new String (\"HEY!\"). The original word doesn't change, so store the result."
+      },
+      {
+        code: `public static void countdown(int from) {
+    for (int i = from; i > 0; i--) {
+        System.out.println(i);
+    }
+}
+
+// You call:
+countdown(3);`,
+        answer: "right",
+        why: "It prints 3, 2, 1, but it's void. Nothing comes back to store."
+      },
+      {
+        code: `public static int addAndShow(int a, int b) {
+    System.out.println(a + b);
+    return a + b;
+}
+
+// You call:
+addAndShow(4, 6);`,
+        answer: "left",
+        why: "It prints 10 and also returns 10. The printed 10 is only on screen; store the returned one."
+      },
+      {
+        code: `public static char firstLetter(String s) {
+    return s.charAt(0);
+}
+
+// You call:
+firstLetter("Java");`,
+        answer: "left",
+        why: "It returns a char ('J'). Store it if you want to use it."
+      },
+      {
+        code: `public static void sayBye() {
+    System.out.println("Bye!");
+    return;
+}
+
+// You call:
+sayBye();`,
+        answer: "right",
+        why: "A bare return; just ends a void method early. It sends nothing back."
+      },
+      {
+        code: `// In Java's Math class:
+public static int max(int a, int b)
+
+// You call:
+Math.max(3, 7);`,
+        answer: "left",
+        why: "Math.max returns an int (7). Calling it without storing it does nothing useful."
+      },
+      {
+        code: `// In Java's PrintStream class (System.out is one):
+public void println(String x)
+
+// You call:
+System.out.println("Hi");`,
+        answer: "right",
+        why: "println is void. It shows text on screen and returns nothing."
+      }
+    ]
+  },
+
+  {
+    id: "access",
+    name: "Public or private",
+    question: "Which keyword goes in the blank?",
+    left: "public",
+    right: "private",
+    cards: [
+      {
+        code: `// Dog.java
+public class Dog {
+    ____ String name;
+
+    public Dog(String n) {
+        name = n;
+    }
+}
+
+// In Main's main method:
+Dog d = new Dog("Rex");
+System.out.println(d.name);`,
+        answer: "left",
+        why: "Main reads d.name directly, so name has to be public."
+      },
+      {
+        code: `// Dog.java
+public class Dog {
+    ____ int age;
+
+    public Dog(int a) {
+        age = a;
+    }
+
+    public int getAge() {
+        return age;
+    }
+}
+
+// In Main's main method:
+Dog d = new Dog(3);
+System.out.println(d.getAge());`,
+        answer: "right",
+        why: "Main only uses getAge(). The age field is used only inside Dog, so keep it private."
+      },
+      {
+        code: `// Dog.java
+public class Dog {
+    ____ void bark() {
+        System.out.println("Woof!");
+    }
+}
+
+// In Main's main method:
+Dog d = new Dog();
+d.bark();`,
+        answer: "left",
+        why: "Main calls d.bark(), so bark has to be public."
+      },
+      {
+        code: `// Dog.java
+public class Dog {
+    private String name;
+
+    public Dog(String n) {
+        name = n;
+    }
+
+    public void introduce() {
+        System.out.println(makeTag());
+    }
+
+    ____ String makeTag() {
+        return "Dog: " + name;
+    }
+}
+
+// In Main's main method:
+Dog d = new Dog("Rex");
+d.introduce();`,
+        answer: "right",
+        why: "Only introduce(), inside Dog, calls makeTag(). Main never does, so make it private."
+      },
+      {
+        code: `// Dog.java
+public class Dog {
+    private String name;
+
+    ____ Dog(String n) {
+        name = n;
+    }
+}
+
+// In Main's main method:
+Dog d = new Dog("Rex");`,
+        answer: "left",
+        why: "Main calls new Dog(\"Rex\"), so the constructor has to be public."
+      },
+      {
+        code: `// Dog.java
+public class Dog {
+    private String name;
+
+    ____ void setName(String n) {
+        name = n;
+    }
+}
+
+// In Main's main method:
+Dog d = new Dog();
+d.setName("Max");`,
+        answer: "left",
+        why: "Main calls d.setName(...), so setName has to be public."
+      },
+      {
+        code: `// Counter.java
+public class Counter {
+    ____ int count = 0;
+
+    public void increment() {
+        count++;
+    }
+
+    public int getCount() {
+        return count;
+    }
+}
+
+// In Main's main method:
+Counter c = new Counter();
+c.increment();
+System.out.println(c.getCount());`,
+        answer: "right",
+        why: "Main goes through increment() and getCount(). Only Counter touches count, so keep it private."
+      },
+      {
+        code: `// Counter.java
+public class Counter {
+    ____ int count = 0;
+
+    public void increment() {
+        count++;
+    }
+}
+
+// In Main's main method:
+Counter c = new Counter();
+c.increment();
+System.out.println(c.count);`,
+        answer: "left",
+        why: "Main reads c.count directly, so count has to be public here."
+      }
+    ]
+  }
+];

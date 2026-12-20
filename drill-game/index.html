@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Java quick drills</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <!-- Topic picker -->
+    <section id="picker">
+      <h1>Java quick drills</h1>
+      <p class="sub">Look at the code, pick a side. Use the arrow keys or click.</p>
+      <fieldset id="topics">
+        <legend>Topics (pick one or more)</legend>
+        <!-- filled in by game.js from decks.js -->
+      </fieldset>
+      <button id="start" class="primary">Start round</button>
+      <p id="picker-msg" class="msg" hidden>Pick at least one topic.</p>
+    </section>
+
+    <!-- One card at a time -->
+    <section id="play" hidden>
+      <div class="topbar">
+        <span id="progress"></span>
+        <span id="deck-name"></span>
+      </div>
+      <p id="question"></p>
+      <pre id="code"></pre>
+      <div class="sides">
+        <button id="left" class="side"><span class="key">&larr;</span> <span class="label"></span></button>
+        <button id="right" class="side"><span class="label"></span> <span class="key">&rarr;</span></button>
+      </div>
+      <div id="feedback" hidden>
+        <p id="why"></p>
+        <button id="next" class="primary">Next <span class="key">Space</span></button>
+      </div>
+    </section>
+
+    <!-- End of round -->
+    <section id="done" hidden>
+      <h2>Round done</h2>
+      <div id="missed"></div>
+      <div class="row">
+        <button id="retry" class="primary">Practice the missed ones</button>
+        <button id="again">New round</button>
+        <button id="change">Change topics</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Plain scripts, no modules, so the page also works opened straight from a file -->
+  <script src="decks.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
