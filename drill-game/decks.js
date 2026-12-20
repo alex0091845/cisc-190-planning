@@ -146,7 +146,7 @@ System.out.println("Hi");`,
   {
     id: "access",
     name: "Public or private",
-    question: "Which keyword goes in the blank?",
+    question: "Which keyword goes in the blank? (Follow the convention.)",
     left: "public",
     right: "private",
     cards: [
@@ -184,7 +184,7 @@ public class Dog {
 Dog d = new Dog(3);
 System.out.println(d.getAge());`,
         answer: "right",
-        why: "Main only uses getAge(). The age field is used only inside Dog, so keep it private."
+        why: "Only Dog uses age (Main goes through getAge()). public would compile, but the convention is private."
       },
       {
         code: `// Dog.java
@@ -222,7 +222,7 @@ public class Dog {
 Dog d = new Dog("Rex");
 d.introduce();`,
         answer: "right",
-        why: "Only introduce(), inside Dog, calls makeTag(). Main never does, so make it private."
+        why: "Only introduce(), inside Dog, calls makeTag(). public would compile, but the convention is private."
       },
       {
         code: `// Dog.java
@@ -274,7 +274,7 @@ Counter c = new Counter();
 c.increment();
 System.out.println(c.getCount());`,
         answer: "right",
-        why: "Main goes through increment() and getCount(). Only Counter touches count, so keep it private."
+        why: "Only Counter touches count (Main uses its methods). public would compile, but the convention is private."
       },
       {
         code: `// Counter.java

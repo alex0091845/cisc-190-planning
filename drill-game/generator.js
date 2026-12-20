@@ -97,9 +97,9 @@ function generateReturnCard() {
 }
 
 // ---------- Public or private ----------
-// Same rule as the hand-written cards: public if Main uses the method,
-// private if only its own class calls it (the usual convention; public would
-// also compile there).
+// Same rule as the hand-written cards (Alex's call: teach the convention):
+// public if Main uses the method, private if only its own class calls it.
+// public would also compile in the private case, but it counts as wrong.
 function generateAccessCard() {
   var cls = cap(noun());
   var obj = cls.charAt(0).toLowerCase() + cls.slice(1);
@@ -122,7 +122,7 @@ function generateAccessCard() {
       "    }", "", m.code, "}"];
     mainLines = [cls + " " + obj + " = new " + cls + "();", obj + "." + starter + "();"];
     answer = "right";
-    why = "Only " + starter + "(), inside " + cls + ", calls " + m.name + "(). Main never does, so make it private.";
+    why = "Only " + starter + "(), inside " + cls + ", calls " + m.name + "(). public would compile, but the convention is private.";
   }
   var classCode = classLines.join("\n");
   var code = "// " + cls + ".java\n" + classCode + "\n\n// In Main's main method:\n" + mainLines.join("\n");

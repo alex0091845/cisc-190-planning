@@ -22,12 +22,12 @@ There are no points and no timer.
 | Deck | Question | Sides | Cards |
 |---|---|---|---|
 | Return values | You call this method. Should you store the result in a variable? | Store it / Don't store it | 12 hand-written + random |
-| Public or private | Which keyword goes in the blank? | public / private | 8 hand-written + random |
+| Public or private | Which keyword goes in the blank? (Follow the convention.) | public / private | 8 hand-written + random |
 | Class name or not | What is the highlighted name? | Class name / Variable or method name | all random |
 
 Rules the decks use:
 - **Return values:** a non-void method gives a value back, so store it (or it's lost). A void method gives nothing back, so there's nothing to store. Several hand-written cards mix printing and returning on purpose.
-- **Public or private:** public if another class (Main) uses it, private if only its own class does. That second half is the usual convention, not a compiler rule: public would also compile there.
+- **Public or private:** the deck teaches the convention (Alex's decision, Dec 20). public if another class (Main) uses it, private if only its own class does. public would also compile in that second case, but it counts as wrong, and the reason after a miss says so.
 - **Class name or not:** classes start with a capital letter (including Java's own, like String, Math and System); variables and methods start with a small one. The reasons also point to where the name sits, like before a variable name, after `new`, or before `( )`.
 
 ## Random cards (Mad Libs style)
@@ -57,7 +57,6 @@ The generated cards were checked by compiling 900 of them with Java 21: every co
 ## Open
 
 - Are 8 cards the right round length?
-- Should the public/private deck teach the convention (private when only the class uses it), or only what compiles?
 - Which topics come next? Each deck needs a question with exactly two sides.
 - Should random cards also mix in fields (variables) and parameters, or stay with methods only?
 - Where to host it for students (GitHub Pages on a public repo, Canvas, or the college's site).
