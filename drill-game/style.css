@@ -25,6 +25,7 @@ pre {
   overflow-x: auto; margin: 0 0 16px;
 }
 pre .comment { color: #8fa1b3; }
+pre .hl { background: #7fd1ff; color: #1e1e24; border-radius: 3px; padding: 0 2px; font-weight: 700; }
 pre .blank { background: #ffd54a; color: #1e1e24; border-radius: 3px; padding: 0 2px; }
 .sides { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .side { padding: 20px 12px; font-size: 1.15rem; font-weight: 600; }

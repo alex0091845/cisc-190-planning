@@ -2,6 +2,7 @@
 // No points and no timer. A miss shows a one-line reason and waits for Next.
 
 var ROUND_SIZE = 8;
+var GENERATED_PER_DECK = 10;   // random cards added to each deck's pool every round
 
 var $ = function (id) { return document.getElementById(id); };
 
@@ -20,7 +21,9 @@ DECKS.forEach(function (deck, i) {
   box.value = deck.id;
   box.checked = i === 0;            // return values on by default
   label.appendChild(box);
-  label.appendChild(document.createTextNode(" " + deck.name + " (" + deck.cards.length + " cards)"));
+  var count = deck.cards.length === 0 ? "random cards"
+    : deck.cards.length + " cards" + (deck.generate ? " + random ones" : "");
+  label.appendChild(document.createTextNode(" " + deck.name + " (" + count + ")"));
   $("topics").appendChild(label);
 });
 
@@ -44,6 +47,9 @@ function buildPool(ids) {
   DECKS.forEach(function (deck) {
     if (ids.indexOf(deck.id) === -1) return;
     deck.cards.forEach(function (card) { pool.push({ deck: deck, card: card }); });
+    if (deck.generate) {
+      for (var i = 0; i < GENERATED_PER_DECK; i++) pool.push({ deck: deck, card: deck.generate() });
+    }
   });
   return pool;
 }
@@ -75,11 +81,14 @@ function escapeHtml(s) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
-// Dim comment lines and highlight the ____ blank.
+// Dim comment lines, highlight the ____ blank and a [[highlighted]] name.
 function renderCode(code) {
   return code.split("\n").map(function (line) {
-    var html = escapeHtml(line).replace(/____/g, '<span class="blank">____</span>');
-    return /^\s*\/\//.test(line) ? '<span class="comment">' + html + "</span>" : html;
+    var html = escapeHtml(line)
+      .replace(/____/g, '<span class="blank">____</span>')
+      .replace(/\[\[(\w+)\]\]/g, '<span class="hl">$1</span>')
+      .replace(/(\s*\/\/.*)$/, '<span class="comment">$1</span>');
+    return html;
   }).join("\n");
 }
 

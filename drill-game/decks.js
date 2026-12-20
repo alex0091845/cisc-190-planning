@@ -8,6 +8,7 @@
 //   answer  "left" or "right" (which side is correct)
 //   why     one line shown after a miss
 // A deck's question, left and right labels apply to all of its cards.
+// generator.js adds random cards to the decks too.
 
 var DECKS = [
   {
@@ -293,5 +294,14 @@ System.out.println(c.count);`,
         why: "Main reads c.count directly, so count has to be public here."
       }
     ]
+  },
+
+  {
+    id: "names",
+    name: "Class name or not",
+    question: "What is the highlighted name?",
+    left: "Class name",
+    right: "Variable or method name",
+    cards: []   // all random, from generator.js
   }
 ];
