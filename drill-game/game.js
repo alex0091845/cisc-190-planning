@@ -203,6 +203,8 @@ function choose(side) {
   $("why").textContent = item.card.why;
   $("feedback").className = right ? "right" : "wrong";
   $("feedback").hidden = false;
+  // On a phone the reason can sit below the blocks: bring it into view.
+  $("feedback").scrollIntoView({ block: "nearest", behavior: "smooth" });
 
   var bar = $("timer");
   if (right) {

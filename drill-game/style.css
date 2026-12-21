@@ -51,19 +51,29 @@ pre .fix {
   to { background: rgba(111, 220, 140, 0.22); }
 }
 
-/* The two sides */
-.sides { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.side { padding: 20px 12px; font-size: 1.15rem; font-weight: 600; border-width: 2px; transition: opacity 0.2s; }
-.side .key { color: #888; font-weight: 400; }
-.side:disabled { cursor: default; color: #1d1d1f; opacity: 0.45; }
+/* The two sides: big color blocks, side by side with no gap */
+.sides { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+.side {
+  min-height: max(33vh, 170px);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 16px 12px; border: none; border-radius: 0;
+  font-size: clamp(1.3rem, 5.5vw, 2.5rem); font-weight: 800; line-height: 1.15;
+  text-align: center; transition: opacity 0.2s, filter 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+#left { background: #2456c9; color: #fff; border-radius: 14px 0 0 14px; }
+#right { background: #f2a900; color: #1d1d1f; border-radius: 0 14px 14px 0; }
+.side:hover:not(:disabled) { filter: brightness(1.08); }
+.side:focus-visible { outline: 4px solid #1d1d1f; outline-offset: -8px; }
+.side .key { order: 2; margin-top: 10px; font-size: 1rem; font-weight: 600; opacity: 0.8; }
+.side:disabled { cursor: default; opacity: 0.35; }
 .side.picked, .side.answer { opacity: 1; }
-.side.picked { border-width: 4px; padding: 18px 10px; }
-.side.correct { background: #d8f5dc; border-color: #2e7d32; animation: pop 0.35s ease-out; }
-.side.wrong { background: #fde0dd; border-color: #b3261e; animation: shake 0.4s ease-in-out; }
-.side.answer { border: 3px dashed #2e7d32; padding: 19px 11px; }
+#left.correct, #right.correct { background: #2e7d32; color: #fff; animation: pop 0.35s ease-out; }
+#left.wrong, #right.wrong { background: #b3261e; color: #fff; animation: shake 0.4s ease-in-out; }
+#left.answer, #right.answer { background: #2e7d32; color: #fff; outline: 4px dashed #fff; outline-offset: -12px; }
 @keyframes pop {
   0% { transform: scale(1); }
-  45% { transform: scale(1.06); }
+  45% { transform: scale(1.03); }
   100% { transform: scale(1); }
 }
 @keyframes shake {
