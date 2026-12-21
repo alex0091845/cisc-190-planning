@@ -71,7 +71,7 @@ Run `node check.js` in this folder (needs Node and a JDK). It lints every card a
 
 ## Files
 
-- `index.html`: the page
+- `index.html`: the page. Its `?v=` tags on the scripts and stylesheet make browsers load fresh copies after an update: change the value whenever any file changes, or GitHub Pages visitors can get old files for up to 10 minutes.
 - `style.css`: the look
 - `decks.js`: the hand-written cards. To add a topic, add a deck with a question, two side labels and cards.
 - `highlight.js`: the Java syntax highlighter, and the card markers (`____`, `[[name]]`, `{{changed part}}`)
