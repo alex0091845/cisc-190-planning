@@ -12,8 +12,12 @@
     <section id="picker">
       <h1>Java quick drills</h1>
       <p class="sub">Look at the code, pick a side. Use the arrow keys or click.</p>
+      <div id="week-box">
+        <p id="week-info"></p>
+        <button id="start-week" class="primary">Start this week's round</button>
+      </div>
       <fieldset id="topics">
-        <legend>Topics (pick one or more)</legend>
+        <legend>Or practice any topics (pick one or more)</legend>
         <!-- filled in by game.js from decks.js -->
       </fieldset>
       <button id="start" class="primary">Start round</button>
@@ -64,6 +68,7 @@
   <script src="highlight.js"></script>
   <script src="decks.js"></script>
   <script src="generator.js"></script>
+  <script src="schedule.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

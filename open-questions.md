@@ -26,6 +26,7 @@ Everything here waits on Alex.
 - Which new steps from the dry run go into the learning loop?
 
 ## Drill game
+- Which week is each drill deck taught? `drill-game/schedule.js` guesses class names week 2, return values week 5, public or private week 9.
 - Which topics from `drill-game/TOPICS.md` get built first?
 - Mastery levels per topic: which set of names, and what earns each level?
 - Is 1.6 seconds the right pause after a right answer?

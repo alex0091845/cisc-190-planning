@@ -7,9 +7,29 @@
 - **On your computer:** open `index.html` in any browser. It's plain HTML, CSS and JavaScript, with no build step and nothing to install.
 - **On the web:** the folder works as-is on any static host. With GitHub Pages turned on for this repo, it would be at `/drill-game/` on the Pages site. Pages is not turned on. Pages on a private repo needs GitHub Pro or another paid plan, so a small public repo just for the game may be simpler.
 
+## This week's round (spaced review)
+
+The picker opens with **Start this week's round**. The game works out the teaching week from the semester dates in `schedule.js`, then builds an 8-card round from:
+
+- **Cards missed before:** up to 2, from a list the game keeps in the student's browser. A miss in any round goes on the list; getting that card right later takes it off. The list keeps the last 40.
+- **Review:** up to 2 from topics taught 2 to 3 weeks back (about two modules).
+- **This week:** the rest, from the topic taught most recently.
+
+Picking topics by hand still works below it, for free practice.
+
+To try a week before the semester starts, add `?week=5` to the address (for example `index.html?week=5`). Before Feb 1 without it, the page says when the semester starts and offers only free practice.
+
+The missed list lives in the browser's local storage, so it stays on that computer and browser only, and clearing browsing data empties it. If a browser blocks storage for a page opened from a file, the game still runs; it just won't remember misses.
+
+### Semester config (top of `schedule.js`)
+
+- **Dates:** SDCCD's Spring 2027 primary session, Monday Feb 1 to May 29, 16 teaching weeks, with spring break (Mar 29 to Apr 2) skipped. During the break, the game stays on week 8.
+- **Which week each deck belongs to: a guess.** Nothing in this repo says yet when each topic is taught, so `DECK_WEEKS` has class names in week 2, return values in week 5, and public or private in week 9. Change those numbers to match the course.
+- **The mix:** `WEEK_MIX` sets how many review and missed cards a round gets, and how many weeks back counts as review.
+
 ## How a round works
 
-1. Pick one or more topics.
+1. Pick one or more topics, or start this week's round.
 2. A round is 8 cards, drawn from the hand-written cards plus 10 fresh random cards per topic.
 3. After every answer, the picked side turns green (with a small pop) or red (with a shake), and the code on the card turns into the **correct code**, with the part that changed in green. For example, `mountain.growDoor();` becomes `String grownDoor = mountain.growDoor();`, and a blank fills in with `public` or `private`. The one-line reason shows too.
 4. A right answer moves on by itself after 1.6 seconds (a bar empties; Space skips the wait). A miss also outlines the right side and waits for Next (Space or Enter), which unlocks after 0.7 seconds. So a miss costs more time than a slow answer, without any points.
@@ -55,13 +75,16 @@ Run `node check.js` in this folder (needs Node and a JDK). It lints every card a
 - `decks.js`: the hand-written cards. To add a topic, add a deck with a question, two side labels and cards.
 - `highlight.js`: the Java syntax highlighter, and the card markers (`____`, `[[name]]`, `{{changed part}}`)
 - `generator.js`: the word lists and the random card builders. Add words to `WORDS` to get more names.
-- `game.js`: the engine (topic picker, rounds, feedback, end-of-round review, keyboard and clicks)
+- `game.js`: the engine (topic picker, this week's round, rounds, feedback, end-of-round review, keyboard and clicks)
+- `schedule.js`: the semester config (dates, which week each deck belongs to, the round mix), the week math and the saved missed cards
 - `check.js`: the deck checker (lint and compile)
 - `STYLE.md`: the house style for cards and code
 - `TOPICS.md`: 22 more topics, written as a brief for agents that build decks. Each build ends with `node check.js` and a review by the `deck-reviewer` agent (`.claude/agents/deck-reviewer.md`).
 
 ## Open
 
+- Which week is each deck taught? `DECK_WEEKS` in `schedule.js` is a guess.
+- Should a student be able to see or clear their saved missed cards?
 - Are 8 cards the right round length?
 - Which topics come next? See `TOPICS.md`.
 - Mastery levels per topic: which names, and what earns each level.

@@ -15,6 +15,7 @@ var round = [];         // cards in this round, each with its deck attached
 var index = 0;
 var results = [];       // one per answered card: { item, pick, right }
 var lastPick = [];      // deck ids chosen on the picker
+var lastMode = "topics"; // "topics" or "week": what New round repeats
 var timers = [];        // pending pause timers, cleared when the card changes
 
 // ---------- Topic picker ----------
@@ -42,8 +43,67 @@ $("start").onclick = function () {
   if (ids.length === 0) { $("picker-msg").hidden = false; return; }
   $("picker-msg").hidden = true;
   lastPick = ids;
+  lastMode = "topics";
   startRound(buildPool(ids));
 };
+
+// ---------- This week's round: spaced review (see schedule.js) ----------
+
+function deckById(id) {
+  return DECKS.filter(function (deck) { return deck.id === id; })[0];
+}
+
+function deckNames(ids) {
+  return ids.map(function (id) { return deckById(id).name; }).join(", ");
+}
+
+function showWeekInfo() {
+  var week = currentWeek();
+  var nowIds = thisWeeksDeckIds(week);
+  var saved = loadMissed().length;
+  var text;
+  if (week === 0) {
+    text = "The semester starts " + localDate(SEMESTER.firstDay).toLocaleDateString(undefined,
+      { weekday: "long", month: "long", day: "numeric" }) +
+      ". Until then, practice any topics below.";
+  } else if (nowIds.length === 0) {
+    text = "Week " + week + ": no topics yet. Practice any topics below.";
+  } else {
+    var backIds = reviewDeckIds(week, nowIds);
+    text = "Week " + week + ": " + deckNames(nowIds) +
+      (backIds.length ? ", plus a few from " + deckNames(backIds) : "") +
+      (saved ? ", plus cards you missed before (" + saved + " saved)." : ".");
+  }
+  $("week-info").textContent = text;
+  $("start-week").hidden = nowIds.length === 0;
+}
+
+function tagged(items, tag) {
+  return items.map(function (item) { return { deck: item.deck, card: item.card, tag: tag }; });
+}
+
+function savedMissedItems() {
+  return loadMissed()
+    .map(function (m) { return { deck: deckById(m.deck), card: m.card }; })
+    .filter(function (item) { return item.deck; });   // skip decks that no longer exist
+}
+
+// Mostly this week's topics, a few from 2 to 3 weeks back, and past misses.
+function startWeekRound() {
+  var week = currentWeek();
+  var nowIds = thisWeeksDeckIds(week);
+  if (nowIds.length === 0) return;
+  var missed = tagged(shuffle(savedMissedItems()).slice(0, WEEK_MIX.missedCards), "missed before");
+  var back = tagged(shuffle(buildPool(reviewDeckIds(week, nowIds))).slice(0, WEEK_MIX.backCards), "review");
+  var taken = missed.map(function (item) { return missKey(item.deck.id, item.card); });
+  var now = shuffle(buildPool(nowIds)).filter(function (item) {
+    return taken.indexOf(missKey(item.deck.id, item.card)) === -1;
+  });
+  lastMode = "week";
+  beginRound(shuffle(missed.concat(back, now.slice(0, ROUND_SIZE - missed.length - back.length))));
+}
+
+$("start-week").onclick = startWeekRound;
 
 // ---------- Rounds ----------
 
@@ -69,7 +129,11 @@ function shuffle(list) {
 }
 
 function startRound(pool) {
-  round = shuffle(pool).slice(0, ROUND_SIZE);
+  beginRound(shuffle(pool).slice(0, ROUND_SIZE));
+}
+
+function beginRound(cards) {
+  round = cards;
   index = 0;
   results = [];
   show("play");
@@ -103,7 +167,7 @@ function showCard() {
   clearTimers();
   var item = round[index];
   $("progress").textContent = "Card " + (index + 1) + " of " + round.length;
-  $("deck-name").textContent = item.deck.name;
+  $("deck-name").textContent = item.deck.name + (item.tag ? " \u00b7 " + item.tag : "");
   $("question").textContent = item.deck.question;
   $("code").innerHTML = highlightJava(item.card.code);
   $("code-tag").hidden = true;
@@ -123,6 +187,7 @@ function choose(side) {
   var item = round[index];
   var right = side === item.card.answer;
   results.push({ item: item, pick: side, right: right });
+  rememberResult(item.deck.id, item.card, right);
 
   // Mark the pick green or red; after a miss, outline the right side too.
   $("left").disabled = true;
@@ -214,8 +279,13 @@ function setFilter(which) {
 $("filter-all").onclick = function () { setFilter("all"); };
 $("filter-missed").onclick = function () { setFilter("missed"); };
 $("retry").onclick = function () { startRound(missedItems()); };
-$("again").onclick = function () { startRound(buildPool(lastPick)); };
-$("change").onclick = function () { state = "picker"; show("picker"); };
+$("again").onclick = function () {
+  if (lastMode === "week") startWeekRound();
+  else startRound(buildPool(lastPick));
+};
+$("change").onclick = function () { state = "picker"; showWeekInfo(); show("picker"); };
+
+showWeekInfo();
 
 // ---------- Input: click or keyboard ----------
 
