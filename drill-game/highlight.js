@@ -2,6 +2,7 @@
 //   ____        a blank to fill in
 //   [[name]]    the highlighted name a question asks about
 //   {{text}}    the part the correct code changed (shown in green)
+//   <<text>>    where to look next time (boxed after an answer; see each deck's look())
 
 var JAVA_KEYWORDS = [
   "public", "private", "protected", "static", "final", "void", "return", "new",
@@ -21,17 +22,18 @@ function span(cls, text) {
 
 // One line of Java without {{ }} in it.
 function highlightPlain(line) {
-  var token = /(\[\[\w+\]\])|(____)|(\/\/.*$)|("(?:\\.|[^"\\])*")|('(?:\\.|[^'\\])*')|(\b\d+(?:\.\d+)?[fFdDlL]?\b)|([A-Za-z_$][\w$]*)|([\s\S])/g;
+  var token = /(<<(?:(?!>>)[\s\S])*>>)|(\[\[\w+\]\])|(____)|(\/\/.*$)|("(?:\\.|[^"\\])*")|('(?:\\.|[^'\\])*')|(\b\d+(?:\.\d+)?[fFdDlL]?\b)|([A-Za-z_$][\w$]*)|([\s\S])/g;
   var html = "";
   var m;
   while ((m = token.exec(line)) !== null) {
-    if (m[1]) html += span("hl", m[1].slice(2, -2));
-    else if (m[2]) html += span("blank", m[2]);
-    else if (m[3]) html += span("comment", m[3]);
-    else if (m[4] || m[5]) html += span("str", m[0]);
-    else if (m[6]) html += span("num", m[6]);
-    else if (m[7]) {
-      var word = m[7];
+    if (m[1]) html += '<span class="look">' + highlightPlain(m[1].slice(2, -2)) + "</span>";
+    else if (m[2]) html += span("hl", m[2].slice(2, -2));
+    else if (m[3]) html += span("blank", m[3]);
+    else if (m[4]) html += span("comment", m[4]);
+    else if (m[5] || m[6]) html += span("str", m[0]);
+    else if (m[7]) html += span("num", m[7]);
+    else if (m[8]) {
+      var word = m[8];
       var callsIt = /^\s*\(/.test(line.slice(token.lastIndex));
       if (JAVA_KEYWORDS.indexOf(word) !== -1) html += span("kw", word);
       else if (JAVA_PRIMITIVES.indexOf(word) !== -1) html += span("prim", word);

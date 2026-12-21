@@ -30,10 +30,11 @@ The missed list lives in the browser's local storage, so it stays on that comput
 ## How a round works
 
 1. Pick one or more topics, or start this week's round.
-2. A round is 8 cards, drawn from the hand-written cards plus 10 fresh random cards per topic.
-3. The two choices are big color blocks side by side, blue on the left and amber on the right, each about a third of the screen tall, so they're easy to tap on a phone. After every answer, the picked block turns green (with a small pop) or red (with a shake); after a miss, the right block turns green with a dashed outline, and the code on the card turns into the **correct code**, with the part that changed in green. For example, `mountain.growDoor();` becomes `String grownDoor = mountain.growDoor();`, and a blank fills in with `public` or `private`. The one-line reason shows too.
-4. A right answer moves on by itself after 1.6 seconds (a bar empties; Space skips the wait). A miss also outlines the right side and waits for Next (Space or Enter), which unlocks after 0.7 seconds. So a miss costs more time than a slow answer, without any points.
-5. At the end, the round lists every card with a ✓ or ✗, what the student picked, the correct code and the reason. Misses start open, a filter shows only them, and a button practices just those.
+2. A preview page comes first: for each topic in the round, its question, which block is which answer (in the same colors), and what to look at. Space or Start begins.
+3. A round is 8 cards, drawn from the hand-written cards plus 10 fresh random cards per topic.
+4. The two choices are big color blocks side by side, blue on the left and amber on the right, each about a third of the screen tall, so they're easy to tap on a phone. After every answer, the picked block turns green (with a small pop) or red (with a shake); after a miss, the right block turns green with a dashed outline, and the code on the card turns into the **correct code**, with the part that changed in green. For example, `mountain.growDoor();` becomes `String grownDoor = mountain.growDoor();`, and a blank fills in with `public` or `private`. The one-line reason shows too. A yellow box marks where to look next time: the return type in the method header, every place the member is used (for public or private), or the highlighted name. A line under the reason says the same in words, and the end-of-round review keeps the boxes.
+5. A right answer moves on by itself after 1.6 seconds (a bar empties; Space skips the wait). A miss also outlines the right side and waits for Next (Space or Enter), which unlocks after 0.7 seconds. So a miss costs more time than a slow answer, without any points.
+6. At the end, the round lists every card with a ✓ or ✗, what the student picked, the correct code and the reason. Misses start open, a filter shows only them, and a button practices just those.
 
 There are no points and no timer. The code is syntax highlighted (`highlight.js`), in colors close to a dark editor theme.
 

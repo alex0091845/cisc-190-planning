@@ -24,6 +24,14 @@
       <p id="picker-msg" class="msg" hidden>Pick at least one topic.</p>
     </section>
 
+    <!-- Before a round: which block is which, and what to look at -->
+    <section id="preview" hidden>
+      <h2>Get ready</h2>
+      <p id="preview-title" class="sub"></p>
+      <div id="preview-topics"></div>
+      <button id="play-round" class="primary">Start <span class="key">Space</span></button>
+    </section>
+
     <!-- One card at a time -->
     <section id="play" hidden>
       <div class="topbar">
@@ -42,6 +50,7 @@
       <div id="feedback" hidden>
         <p id="verdict"></p>
         <p id="why"></p>
+        <p id="look-tip" hidden></p>
         <div class="timer-track"><div id="timer"></div></div>
         <button id="next" class="primary">Next <span class="key">Space</span></button>
       </div>

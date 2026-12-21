@@ -84,6 +84,27 @@ pre .fix {
   80% { transform: translateX(5px); }
 }
 
+/* The box around where to look next time (after an answer) */
+pre .look { outline: 2px solid #ffd54a; outline-offset: 2px; border-radius: 3px; }
+#look-tip { margin: 0 0 12px; font-size: 0.95rem; color: #555; }
+
+/* Preview before a round */
+#preview h2 { margin: 0 0 4px; }
+#preview .topic { background: #fff; border: 1px solid #ddd; border-radius: 12px; padding: 14px 16px; margin: 0 0 14px; }
+#preview h3 { margin: 0 0 4px; font-size: 1.15rem; }
+#preview .q { margin: 0 0 12px; font-weight: 600; }
+.mini-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+.mini {
+  min-height: 90px; display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px; text-align: center; font-size: clamp(1.05rem, 4vw, 1.5rem); font-weight: 800;
+}
+.mini .key { font-size: 0.9rem; font-weight: 600; opacity: 0.8; }
+.mini.left { background: #2456c9; color: #fff; border-radius: 10px 0 0 10px; }
+.mini.right { background: #f2a900; color: #1d1d1f; border-radius: 0 10px 10px 0; }
+#preview .look-at { margin: 12px 0 0; }
+#play-round { font-size: 1.1rem; padding: 12px 28px; }
+#play-round .key { opacity: 0.75; font-size: 0.85em; }
+
 /* Feedback under the sides */
 #feedback { margin-top: 16px; padding: 12px 16px; border-radius: 8px; animation: slide-in 0.25s ease-out; }
 #feedback.right { background: #eaf7ec; border: 1px solid #8fcf98; }

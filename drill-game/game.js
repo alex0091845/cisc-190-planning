@@ -132,16 +132,55 @@ function startRound(pool) {
   beginRound(shuffle(pool).slice(0, ROUND_SIZE));
 }
 
+// Before a round: a preview of each topic in it, then Start.
 function beginRound(cards) {
   round = cards;
   index = 0;
+  showPreview();
+}
+
+function roundDecks() {
+  var decks = [];
+  round.forEach(function (item) {
+    if (decks.indexOf(item.deck) === -1) decks.push(item.deck);
+  });
+  return decks;
+}
+
+function previewHtml(deck) {
+  var sides = deck.left && deck.right
+    ? '<div class="mini-sides">' +
+        '<div class="mini left"><span class="key">&larr;</span> ' + escapeHtml(deck.left) + "</div>" +
+        '<div class="mini right">' + escapeHtml(deck.right) + ' <span class="key">&rarr;</span></div>' +
+      "</div>"
+    : "<p>The two answers change from card to card.</p>";
+  return '<div class="topic">' +
+    "<h3>" + escapeHtml(deck.name) + "</h3>" +
+    '<p class="q">' + escapeHtml(deck.question) + "</p>" +
+    sides +
+    (deck.lookAt ? '<p class="look-at"><strong>Look at:</strong> ' + escapeHtml(deck.lookAt) + "</p>" : "") +
+    "</div>";
+}
+
+function showPreview() {
+  clearTimers();
+  var decks = roundDecks();
+  $("preview-title").textContent = round.length + " cards" +
+    (decks.length > 1 ? ", " + decks.length + " topics mixed" : "");
+  $("preview-topics").innerHTML = decks.map(previewHtml).join("");
+  state = "preview";
+  show("preview");
+}
+
+function playRound() {
+  if (state !== "preview") return;
   results = [];
   show("play");
   showCard();
 }
 
 function show(section) {
-  ["picker", "play", "done"].forEach(function (id) { $(id).hidden = id !== section; });
+  ["picker", "preview", "play", "done"].forEach(function (id) { $(id).hidden = id !== section; });
 }
 
 // The correct code for a card: its own fix, or the one its deck builds.
@@ -149,6 +188,12 @@ function fixedCode(item) {
   if (item.card.fix) return item.card.fix;
   if (item.deck.fix) return item.deck.fix(item.card);
   return item.card.code;
+}
+
+// The correct code with a box around where to look next time.
+function lookedCode(item) {
+  var code = fixedCode(item);
+  return item.deck.look ? item.deck.look(item.card, code) : code;
 }
 
 // A side's label: the card's own (card.left / card.right) or the deck's.
@@ -196,11 +241,13 @@ function choose(side) {
   if (!right) $(item.card.answer).classList.add("answer");
 
   // The card turns into the correct code, right or wrong.
-  $("code").innerHTML = highlightJava(fixedCode(item));
+  $("code").innerHTML = highlightJava(lookedCode(item));
   $("code-tag").hidden = false;
 
   $("verdict").textContent = right ? "Right!" : "Not quite. The answer is " + sideLabel(item, item.card.answer) + ".";
   $("why").textContent = item.card.why;
+  $("look-tip").hidden = !item.deck.lookAt;
+  $("look-tip").textContent = "Next time, look at the boxed part: " + (item.deck.lookAt || "");
   $("feedback").className = right ? "right" : "wrong";
   $("feedback").hidden = false;
   // On a phone the reason can sit below the blocks: bring it into view.
@@ -259,7 +306,7 @@ function finishRound() {
         '<span class="pick">You picked ' + escapeHtml(sideLabel(r.item, r.pick)) + "</span>" +
       "</summary>" +
       '<p class="q">' + escapeHtml(r.item.deck.question) + "</p>" +
-      "<pre>" + highlightJava(fixedCode(r.item)) + "</pre>" +
+      "<pre>" + highlightJava(lookedCode(r.item)) + "</pre>" +
       "<p>Answer: <strong>" + escapeHtml(sideLabel(r.item, r.item.card.answer)) + "</strong>. " +
         escapeHtml(r.item.card.why) + "</p>";
     li.appendChild(details);
@@ -291,12 +338,15 @@ showWeekInfo();
 
 // ---------- Input: click or keyboard ----------
 
+$("play-round").onclick = function () { this.blur(); playRound(); };
 $("left").onclick = function () { this.blur(); choose("left"); };
 $("right").onclick = function () { this.blur(); choose("right"); };
 $("next").onclick = function () { this.blur(); goNext(); };
 
 document.addEventListener("keydown", function (e) {
-  if (state === "question") {
+  if (state === "preview") {
+    if (e.key === " " || e.key === "Enter") { e.preventDefault(); playRound(); }
+  } else if (state === "question") {
     if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") { e.preventDefault(); choose("left"); }
     if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") { e.preventDefault(); choose("right"); }
   } else if (state === "feedback") {

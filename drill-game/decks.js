@@ -11,6 +11,9 @@
 //   fix     optional: the correct code, with {{ }} around the part that changed.
 //           Without one, the deck's fix() builds it.
 // A deck's question, left and right labels apply to all of its cards.
+// A deck's lookAt says where to look to answer cards like these. It shows on the
+// preview page before a round and under every answer, and the deck's look()
+// draws a box (<< >>) around that spot in the correct code.
 // generator.js adds random cards to the decks too.
 
 var DECKS = [
@@ -20,6 +23,19 @@ var DECKS = [
     question: "You call this method. Should you store the result in a variable?",
     left: "Store it",
     right: "Don't store it",
+    lookAt: "The return type in the method header. void means nothing comes back to store.",
+    // Box the return type in the first method header that isn't main.
+    look: function (card, code) {
+      var header = /^(\s*(?:(?:public|private)\s+)?(?:static\s+)?)(\w+)(\s+(\w+)\s*\()/;
+      return code.split("\n").map(function (line, i, lines) {
+        var m = header.exec(line);
+        var first = m && m[4] !== "main" && lines.slice(0, i).every(function (l) {
+          var e = header.exec(l);
+          return !e || e[4] === "main";
+        });
+        return first ? line.replace(header, "$1<<$2>>$3") : line;
+      }).join("\n");
+    },
     // Store-it cards name the variable (store: "int squared"); the fix adds it
     // to the call on the last line. A void call stays as it is.
     fix: function (card) {
@@ -169,6 +185,23 @@ System.out.println("Hi");`,
     question: "Which keyword goes in the blank? (Follow the convention.)",
     left: "public",
     right: "private",
+    lookAt: "Who uses it. If another class (like Main) uses it, public. If only its own class does, private.",
+    // Box every place the blank's member is used, outside its own declaration.
+    look: function (card, code) {
+      var lines = code.split("\n");
+      var at = card.code.split("\n").findIndex(function (l) { return l.indexOf("____") !== -1; });
+      var decl = card.code.split("\n")[at];
+      var name = /(\w+)\s*(\(|=|;)/.exec(decl.replace("____", ""))[1];
+      var isCall = /\(/.test(decl);
+      var use = new RegExp("\\b" + name + "\\b" + (isCall ? "(?=\\s*\\()" : ""), "g");
+      return lines.map(function (line, i) {
+        if (i === at || /^\s*(public\s+)?class\s/.test(line)) return line;
+        var cut = line.indexOf("//");
+        var head = cut === -1 ? line : line.slice(0, cut);
+        var tail = cut === -1 ? "" : line.slice(cut);
+        return head.replace(use, "<<$&>>") + tail;
+      }).join("\n");
+    },
     fix: function (card) {
       return card.code.replace("____", "{{" + (card.answer === "left" ? "public" : "private") + "}}");
     },
@@ -328,6 +361,11 @@ counter.reset();`,
     question: "What is the highlighted name?",
     left: "Class name",
     right: "Variable or method name",
+    lookAt: "The first letter and where the name sits. Classes start with a capital letter.",
+    // Box the highlighted name.
+    look: function (card, code) {
+      return code.replace(/\[\[\w+\]\]/, "<<$&>>");
+    },
     cards: []   // all random, from generator.js
   }
 ];
