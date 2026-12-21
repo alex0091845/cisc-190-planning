@@ -176,18 +176,22 @@ System.out.println("Hi");`,
       {
         code: `// Dog.java
 public class Dog {
-    ____ String name;
+    private String name;
 
     public Dog(String n) {
         name = n;
+    }
+
+    ____ String getName() {
+        return name;
     }
 }
 
 // In Main's main method:
 Dog dog = new Dog("Rex");
-System.out.println(dog.name);`,
+System.out.println(dog.getName());`,
         answer: "left",
-        why: "Main reads dog.name directly, so name has to be public."
+        why: "Main calls dog.getName(), so getName has to be public. The name field itself stays private."
       },
       {
         code: `// Dog.java
@@ -302,19 +306,18 @@ System.out.println(counter.getCount());`,
       {
         code: `// Counter.java
 public class Counter {
-    ____ int count = 0;
+    private int count = 0;
 
-    public void increment() {
-        count++;
+    ____ void reset() {
+        count = 0;
     }
 }
 
 // In Main's main method:
 Counter counter = new Counter();
-counter.increment();
-System.out.println(counter.count);`,
+counter.reset();`,
         answer: "left",
-        why: "Main reads counter.count directly, so count has to be public here."
+        why: "Main calls counter.reset(), so reset has to be public. count stays private."
       }
     ]
   },

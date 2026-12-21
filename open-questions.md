@@ -29,3 +29,4 @@ Everything here waits on Alex.
 - Which topics from `drill-game/TOPICS.md` get built first?
 - Mastery levels per topic: which set of names, and what earns each level?
 - Is 1.6 seconds the right pause after a right answer?
+- Later: a deck or card on why fields are private and reached through public methods, instead of being public themselves. (The answer is settled: private fields with public methods.)

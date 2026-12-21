@@ -16,6 +16,7 @@ Students read this Java in their first semester, often in the first weeks. Every
 - **Only what the course has taught by then.** No lambdas, streams, `var`, ternaries, generics beyond `ArrayList<String>`, or `final` unless the topic is about it. If the topic's entry in TOPICS.md lists what's allowed, that list wins.
 - **One idea per card.** Everything in the snippet serves the question. A trap is fine when it is the lesson (a method that prints *and* returns), not as noise.
 - **Comments as signposts only:** `// Dog.java`, `// In Main's main method:`, `// You call:`. They say where code lives, never the answer.
+- **Fields are private.** Every field on every card is `private`, and other classes reach it through public methods (getters, setters, others). No card has Main read or write a field directly, even as a trap. If a deck ever asks why fields should be private, that deck is the one exception.
 - **It compiles,** unless compiling is the question. The correct code (the fix) always compiles **[checked for random cards]**.
 
 ## Card text

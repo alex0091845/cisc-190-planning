@@ -27,7 +27,7 @@ There are no points and no timer. The code is syntax highlighted (`highlight.js`
 
 Rules the decks use:
 - **Return values:** a non-void method gives a value back, so store it (or it's lost). A void method gives nothing back, so there's nothing to store. Several hand-written cards mix printing and returning on purpose.
-- **Public or private:** the deck teaches the convention (Alex's decision, Dec 20). public if another class (Main) uses it, private if only its own class does. public would also compile in that second case, but it counts as wrong, and the reason after a miss says so.
+- **Public or private:** the deck teaches the convention (Alex's decision, Dec 20). public if another class (Main) uses it, private if only its own class does. public would also compile in that second case, but it counts as wrong, and the reason after a miss says so. Fields are always private (Alex's decision, Dec 20): no card has Main use a field directly, so `public` is only ever the answer for methods and constructors.
 - **Class name or not:** classes start with a capital letter (including Java's own, like String, Math and System); variables and methods start with a small one. The reasons also point to where the name sits, like before a variable name, after `new`, or before `( )`.
 
 ## Random cards (Mad Libs style)
