@@ -6,7 +6,10 @@
 // Each card:
 //   code    the Java to show (a ____ marks a blank to fill in)
 //   answer  "left" or "right" (which side is correct)
-//   why     one line shown after a miss
+//   why     one line shown after every answer
+//   left, right  optional: side labels for this card only (else the deck's)
+//   fix     optional: the correct code, with {{ }} around the part that changed.
+//           Without one, the deck's fix() builds it.
 // A deck's question, left and right labels apply to all of its cards.
 // generator.js adds random cards to the decks too.
 
@@ -17,6 +20,16 @@ var DECKS = [
     question: "You call this method. Should you store the result in a variable?",
     left: "Store it",
     right: "Don't store it",
+    // Store-it cards name the variable (store: "int squared"); the fix adds it
+    // to the call on the last line. A void call stays as it is.
+    fix: function (card) {
+      var lines = card.code.split("\n");
+      var last = lines.length - 1;
+      lines[last] = card.store
+        ? "{{" + card.store + " = }}" + lines[last]
+        : lines[last] + "   {{// void: nothing to store}}";
+      return lines.join("\n");
+    },
     cards: [
       {
         code: `public static int square(int n) {
@@ -26,6 +39,7 @@ var DECKS = [
 // You call:
 square(5);`,
         answer: "left",
+        store: "int squared",
         why: "It returns an int (25). If you don't store or use it, the 25 is thrown away."
       },
       {
@@ -46,6 +60,7 @@ greet("Ana");`,
 // You call:
 half(9.0);`,
         answer: "left",
+        store: "double halved",
         why: "It returns a double (4.5). Store it, or that value is lost."
       },
       {
@@ -66,6 +81,7 @@ printSum(2, 3);`,
 // You call:
 isEven(7);`,
         answer: "left",
+        store: "boolean even",
         why: "It returns a boolean (false here). Keep it so you can use it, like in an if."
       },
       {
@@ -76,6 +92,7 @@ isEven(7);`,
 // You call:
 shout("hey");`,
         answer: "left",
+        store: "String loud",
         why: "It returns a new String (\"HEY!\"). The original word doesn't change, so store the result."
       },
       {
@@ -99,6 +116,7 @@ countdown(3);`,
 // You call:
 addAndShow(4, 6);`,
         answer: "left",
+        store: "int sum",
         why: "It prints 10 and also returns 10. The printed 10 is only on screen; store the returned one."
       },
       {
@@ -109,6 +127,7 @@ addAndShow(4, 6);`,
 // You call:
 firstLetter("Java");`,
         answer: "left",
+        store: "char first",
         why: "It returns a char ('J'). Store it if you want to use it."
       },
       {
@@ -129,6 +148,7 @@ public static int max(int a, int b)
 // You call:
 Math.max(3, 7);`,
         answer: "left",
+        store: "int bigger",
         why: "Math.max returns an int (7). Calling it without storing it does nothing useful."
       },
       {
@@ -149,6 +169,9 @@ System.out.println("Hi");`,
     question: "Which keyword goes in the blank? (Follow the convention.)",
     left: "public",
     right: "private",
+    fix: function (card) {
+      return card.code.replace("____", "{{" + (card.answer === "left" ? "public" : "private") + "}}");
+    },
     cards: [
       {
         code: `// Dog.java
@@ -161,10 +184,10 @@ public class Dog {
 }
 
 // In Main's main method:
-Dog d = new Dog("Rex");
-System.out.println(d.name);`,
+Dog dog = new Dog("Rex");
+System.out.println(dog.name);`,
         answer: "left",
-        why: "Main reads d.name directly, so name has to be public."
+        why: "Main reads dog.name directly, so name has to be public."
       },
       {
         code: `// Dog.java
@@ -181,8 +204,8 @@ public class Dog {
 }
 
 // In Main's main method:
-Dog d = new Dog(3);
-System.out.println(d.getAge());`,
+Dog dog = new Dog(3);
+System.out.println(dog.getAge());`,
         answer: "right",
         why: "Only Dog uses age (Main goes through getAge()). public would compile, but the convention is private."
       },
@@ -195,10 +218,10 @@ public class Dog {
 }
 
 // In Main's main method:
-Dog d = new Dog();
-d.bark();`,
+Dog dog = new Dog();
+dog.bark();`,
         answer: "left",
-        why: "Main calls d.bark(), so bark has to be public."
+        why: "Main calls dog.bark(), so bark has to be public."
       },
       {
         code: `// Dog.java
@@ -219,8 +242,8 @@ public class Dog {
 }
 
 // In Main's main method:
-Dog d = new Dog("Rex");
-d.introduce();`,
+Dog dog = new Dog("Rex");
+dog.introduce();`,
         answer: "right",
         why: "Only introduce(), inside Dog, calls makeTag(). public would compile, but the convention is private."
       },
@@ -235,7 +258,7 @@ public class Dog {
 }
 
 // In Main's main method:
-Dog d = new Dog("Rex");`,
+Dog dog = new Dog("Rex");`,
         answer: "left",
         why: "Main calls new Dog(\"Rex\"), so the constructor has to be public."
       },
@@ -250,10 +273,10 @@ public class Dog {
 }
 
 // In Main's main method:
-Dog d = new Dog();
-d.setName("Max");`,
+Dog dog = new Dog();
+dog.setName("Max");`,
         answer: "left",
-        why: "Main calls d.setName(...), so setName has to be public."
+        why: "Main calls dog.setName(...), so setName has to be public."
       },
       {
         code: `// Counter.java
@@ -270,9 +293,9 @@ public class Counter {
 }
 
 // In Main's main method:
-Counter c = new Counter();
-c.increment();
-System.out.println(c.getCount());`,
+Counter counter = new Counter();
+counter.increment();
+System.out.println(counter.getCount());`,
         answer: "right",
         why: "Only Counter touches count (Main uses its methods). public would compile, but the convention is private."
       },
@@ -287,11 +310,11 @@ public class Counter {
 }
 
 // In Main's main method:
-Counter c = new Counter();
-c.increment();
-System.out.println(c.count);`,
+Counter counter = new Counter();
+counter.increment();
+System.out.println(counter.count);`,
         answer: "left",
-        why: "Main reads c.count directly, so count has to be public here."
+        why: "Main reads counter.count directly, so count has to be public here."
       }
     ]
   },

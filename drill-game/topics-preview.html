@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Java drills: topic previews</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    main { max-width: 1240px; }
+    .intro { max-width: 760px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 0 0 20px; }
+    .toc { background: #fff; border: 1px solid #ccc; border-radius: 8px; padding: 12px 16px; margin: 0 0 8px; columns: 3 280px; column-gap: 24px; }
+    .toc div { break-inside: avoid; margin-bottom: 10px; }
+    .toc strong { display: block; margin-bottom: 2px; }
+    .toc a { display: block; color: #2456c9; text-decoration: none; padding: 1px 0; font-size: 0.95rem; }
+    .toc a:hover { text-decoration: underline; }
+    h2.unit { margin: 32px 0 12px; padding-bottom: 4px; border-bottom: 2px solid #ddd; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(520px, 1fr)); gap: 20px; align-items: start; }
+    @media (max-width: 600px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+    .card { background: #fff; border: 1px solid #ddd; border-radius: 10px; padding: 16px; min-width: 0; scroll-margin-top: 12px; }
+    .card-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; margin-bottom: 6px; }
+    .card-head .num { font-weight: 700; color: #666; }
+    .card-head .name { font-weight: 700; font-size: 1.15rem; }
+    .card-head code { background: #eee; padding: 1px 6px; border-radius: 4px; font-size: 0.85rem; }
+    .badge { margin-left: auto; font-size: 0.75rem; font-weight: 700; padding: 2px 10px; border-radius: 10px; }
+    .badge.built { background: #d8f5dc; color: #2e7d32; }
+    .badge.proposed { background: #fff0c2; color: #8a5a00; }
+    .rule { margin: 0 0 12px; color: #444; font-size: 0.95rem; }
+    .card .question { font-size: 1.05rem; font-weight: 600; margin: 0 0 10px; }
+    .card .code-wrap { margin-top: 6px; }
+    .card .code-wrap pre { font-size: 0.9rem; padding: 14px 12px 12px; }
+    .code-tag { position: absolute; top: -10px; right: 10px; font-size: 0.75rem; font-weight: 600; color: #1e1e24; background: #6fdc8c; padding: 2px 8px; border-radius: 10px; }
+    .card .sides { gap: 10px; }
+    .card .side { font-size: 1rem; padding: 14px 8px; }
+    .card .side.picked { padding: 12px 6px; }
+    .card .side.answer { padding: 13px 7px; }
+    .changes { margin: 6px 0 0; font-size: 0.8rem; color: #777; font-style: italic; }
+    .fb { margin-top: 12px; padding: 10px 14px; border-radius: 8px; animation: slide-in 0.25s ease-out; }
+    .fb.right { background: #eaf7ec; border: 1px solid #8fcf98; }
+    .fb.wrong { background: #fff4e0; border: 1px solid #e0b060; }
+    .fb .verdict { margin: 0 0 4px; font-weight: 700; }
+    .fb.right .verdict { color: #2e7d32; }
+    .fb.wrong .verdict { color: #b3261e; }
+    .fb .why { margin: 0; }
+    .card-foot { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+    .card-foot button { padding: 6px 12px; font-size: 0.9rem; }
+    .traps-label { margin: 14px 0 4px; font-size: 0.8rem; font-weight: 600; color: #666; text-transform: uppercase; letter-spacing: 0.04em; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0; list-style: none; }
+    .chips li { background: #eef0f6; border: 1px solid #d4d8e6; border-radius: 12px; padding: 2px 10px; font-size: 0.82rem; font-family: ui-monospace, Menlo, Consolas, monospace; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Java drills: topic previews</h1>
+    <p class="sub intro">One mock card for each deck, three built and 22 proposed, so you can see what a student would see before choosing what to build. Click a side to try it, or use Show answer.</p>
+    <div class="toolbar">
+      <button id="show-all" class="primary">Show all answers</button>
+      <button id="hide-all">Hide all answers</button>
+    </div>
+    <nav class="toc" id="toc"></nav>
+    <div id="units"></div>
+  </main>
+
+  <!-- Plain scripts, no modules, so the page also works opened straight from a file -->
+  <script src="highlight.js"></script>
+  <script>
+    // One object per topic. Code uses the game's markers: ____ (blank), [[name]] (highlighted
+    // name), {{text}} (the part the fix changed). changes: true means the sides change per card.
+    var TOPICS = [
+      {
+        number: "B1", id: "return", name: "Return values", unit: "Built decks", status: "Built",
+        question: "You call this method. Should you store the result in a variable?",
+        left: "Store it", right: "Don't store it", answer: "left",
+        code: "public static int square(int n) {\n    return n * n;\n}\n\n// You call:\nsquare(5);",
+        fix: "public static int square(int n) {\n    return n * n;\n}\n\n// You call:\n{{int squared = }}square(5);",
+        why: "It returns an int (25). If you don't store or use it, the 25 is thrown away.",
+        rule: "A method that gives back a value (not void) should have its result stored or used.",
+        traps: ["void that prints", "prints and returns", "returns a String", "returns a boolean"]
+      },
+      {
+        number: "B2", id: "access", name: "Public or private", unit: "Built decks", status: "Built",
+        question: "Which keyword goes in the blank? (Follow the convention.)",
+        left: "public", right: "private", answer: "left",
+        code: "// Dog.java\npublic class Dog {\n    ____ String name;\n\n    public Dog(String n) {\n        name = n;\n    }\n}\n\n// In Main's main method:\nDog dog = new Dog(\"Rex\");\nSystem.out.println(dog.name);",
+        fix: "// Dog.java\npublic class Dog {\n    {{public}} String name;\n\n    public Dog(String n) {\n        name = n;\n    }\n}\n\n// In Main's main method:\nDog dog = new Dog(\"Rex\");\nSystem.out.println(dog.name);",
+        why: "Main reads dog.name directly, so name has to be public.",
+        rule: "Fields are private by habit; make something public only when another class uses it.",
+        traps: ["field used only inside", "field read by Main", "helper method", "constructor"]
+      },
+      {
+        number: "B3", id: "names", name: "Class name or not", unit: "Built decks", status: "Built",
+        question: "What is the highlighted name?",
+        left: "Class name", right: "Variable or method name", answer: "left",
+        code: "int biggest = [[Math]].max(3, 7);",
+        fix: "int biggest = Math.max(3, 7);   {{// Math is a class name}}",
+        why: "Math starts with a capital and has a dot call after it. Class names are PascalCase.",
+        rule: "Class names are PascalCase; variable and method names are camelCase.",
+        traps: ["System.out.println", "a variable name", "a method after a dot", "String as a type"]
+      },
+
+      {
+        number: "1", id: "fits", name: "Will it fit?", unit: "Unit 1: values and types", status: "Proposed",
+        question: "Does this line compile?",
+        left: "Compiles", right: "Doesn't compile", answer: "right",
+        code: "int slices = 8.5;\nSystem.out.println(slices);",
+        fix: "{{double}} slices = 8.5;\nSystem.out.println(slices);",
+        why: "8.5 has a decimal part, and an int can't hold it. Use a double, or cast to (int) and lose the .5.",
+        rule: "A value fits when the types match or Java can widen it safely. Narrowing needs a cast.",
+        traps: ["double price = 5;", "char letter = \"a\";", "String word = 'a';", "int count = \"3\";", "boolean done = 0;", "float weight = 2.5;", "long big = 5;"]
+      },
+      {
+        number: "2", id: "quotes", name: "char or String?", unit: "Unit 1: values and types", status: "Proposed",
+        question: "Which type goes in the blank?",
+        left: "char", right: "String", answer: "right",
+        code: "____ letter = \"a\";",
+        fix: "{{String}} letter = \"a\";",
+        why: "Double quotes make a String, even for one letter. A char uses single quotes, like 'a'.",
+        rule: "Single quotes hold exactly one char. Double quotes make a String, even for one letter or none.",
+        traps: ["\"\"", "\" \"", "'7'", "\"7\"", "'\\n'", "\"A\""]
+      },
+      {
+        number: "3", id: "divide", name: "Integer division", unit: "Unit 1: values and types", status: "Proposed",
+        question: "What does this print?",
+        left: "3", right: "3.5", answer: "left", changes: true,
+        code: "int slices = 7;\nint people = 2;\nSystem.out.println(slices / people);",
+        fix: "int slices = 7;\nint people = 2;\nSystem.out.println(slices / people);   {{// int / int drops the .5}}",
+        why: "Both numbers are ints, so Java drops the decimal part: 7 / 2 is 3.",
+        rule: "int / int drops the decimal part. If either side is a double, the result is a double.",
+        traps: ["7 / 2.0", "7.0 / 2", "(double) 7 / 2", "(double) (7 / 2)", "1 / 3", "10 % 3", "7 / 2 stored in a double"]
+      },
+      {
+        number: "4", id: "cast", name: "Needs a cast?", unit: "Unit 1: values and types", status: "Proposed",
+        question: "Does this line need a cast?",
+        left: "Needs a cast", right: "Fine as it is", answer: "left",
+        code: "double weight = 4.9;\nint whole = weight;",
+        fix: "double weight = 4.9;\nint whole = {{(int)}} weight;",
+        why: "A double is wider than an int, so Java won't shrink it for you. (int) cuts off the decimal: 4.9 becomes 4.",
+        rule: "Going to a smaller or less precise type needs (type). Going wider doesn't.",
+        traps: ["double d = 7;", "int code = 'A';", "char c = 66;", "char c = number;", "(int) 4.9 is 4, not 5"]
+      },
+
+      {
+        number: "5", id: "equals-sign", name: "= or ==?", unit: "Unit 2: decisions and loops", status: "Proposed",
+        question: "Which goes in the blank?",
+        left: "=", right: "==", answer: "right",
+        code: "int score = 10;\nif (score ____ 10) {\n    System.out.println(\"Perfect!\");\n}",
+        fix: "int score = 10;\nif (score {{==}} 10) {\n    System.out.println(\"Perfect!\");\n}",
+        why: "An if asks a question, so it needs a test. == asks if two values are the same; = would store one.",
+        rule: "= stores a value. == asks whether two values are the same.",
+        traps: ["boolean won = (score ____ 10);", "count ____ count + 1;", "a for-loop header"]
+      },
+      {
+        number: "6", id: "string-equals", name: "== or .equals() for text?", unit: "Unit 2: decisions and loops", status: "Proposed",
+        question: "How should you compare these?",
+        left: "==", right: ".equals()", answer: "right",
+        code: "String name = \"Ana\";\nif (name ____ \"Ana\") {\n    System.out.println(\"Hi, Ana!\");\n}",
+        fix: "String name = \"Ana\";\nif (name{{.equals(\"Ana\")}}) {\n    System.out.println(\"Hi, Ana!\");\n}",
+        why: "name is a String, an object. == compiles but checks something else; .equals() compares the letters.",
+        rule: "Compare Strings and other objects with .equals(). Compare primitives with ==.",
+        traps: ["char with ==", "int with ==", "Strings that happen to work with ==", "answer.equals(\"yes\")"]
+      },
+      {
+        number: "7", id: "logic", name: "True or false?", unit: "Unit 2: decisions and loops", status: "Proposed",
+        question: "Is this condition true or false?",
+        left: "true", right: "false", answer: "left", changes: true,
+        code: "int age = 15;\nboolean teen = age >= 13 && age < 18;\nSystem.out.println(teen);",
+        fix: "int age = 15;\nboolean teen = age >= 13 && age < 18;   {{// both sides are true}}\nSystem.out.println(teen);",
+        why: "&& needs both sides true. 15 is at least 13, and 15 is under 18, so the whole thing is true.",
+        rule: "&& needs both sides true, || needs at least one, and ! flips the answer.",
+        traps: ["!(a && b)", "x > 5 || x < 2 with x in the gap", "== against !=", "a range check written backwards"]
+      },
+      {
+        number: "8", id: "loop-count", name: "How many times?", unit: "Unit 2: decisions and loops", status: "Proposed",
+        question: "How many times does the body run?",
+        left: "5", right: "6", answer: "left", changes: true,
+        code: "for (int i = 0; i < 5; i++) {\n    System.out.println(\"Woof!\");\n}",
+        fix: "for (int i = 0; i < 5; i++) {   {{// i = 0, 1, 2, 3, 4}}\n    System.out.println(\"Woof!\");\n}",
+        why: "i starts at 0 and the test is i < 5, so it stops before 5. That is 0, 1, 2, 3, 4: five times.",
+        rule: "Count from the start value to the last value that still passes the test. < stops before the end; <= includes it.",
+        traps: ["starting at 1", "<=", "counting down", "i += 2", "while loop that updates at the end"]
+      },
+      {
+        number: "9", id: "stops", name: "Does it stop?", unit: "Unit 2: decisions and loops", status: "Proposed",
+        question: "Does this loop ever stop?",
+        left: "Stops", right: "Runs forever", answer: "right",
+        code: "int lives = 3;\nwhile (lives > 0) {\n    System.out.println(lives);\n}",
+        fix: "int lives = 3;\nwhile (lives > 0) {\n    System.out.println(lives);\n    {{lives--;}}\n}",
+        why: "Nothing in the loop changes lives, so lives > 0 stays true. The loop needs a step toward false.",
+        rule: "The loop's variable has to move toward making the test false.",
+        traps: ["i-- in a loop that counts up", "forgotten update in a while", "i != 10 with i += 3", "update inside an if"]
+      },
+      {
+        number: "10", id: "branch", name: "Which branch runs?", unit: "Unit 2: decisions and loops", status: "Proposed",
+        question: "Which line prints?",
+        left: "C", right: "B", answer: "left", changes: true,
+        code: "int score = 85;\nif (score >= 70) {\n    System.out.println(\"C\");\n} else if (score >= 80) {\n    System.out.println(\"B\");\n}",
+        fix: "int score = 85;\nif (score >= {{80}}) {\n    System.out.println(\"{{B}}\");\n} else if (score >= {{70}}) {\n    System.out.println(\"{{C}}\");\n}",
+        why: "85 passes the first test (>= 70), so C prints and the else-if is skipped. Put the highest test first.",
+        rule: "An if / else-if chain runs only the first branch whose test is true.",
+        traps: ["tests in the wrong order", "if / if instead of else if", "else attaches to the nearest if"]
+      },
+
+      {
+        number: "11", id: "param-arg", name: "Parameter or argument?", unit: "Unit 3: methods", status: "Proposed",
+        question: "What is the highlighted name?",
+        left: "Parameter", right: "Argument", answer: "left",
+        code: "public static int square(int [[side]]) {\n    return side * side;\n}\n\n// You call:\nsquare(4);",
+        fix: "public static int square(int side) {   {{// side is a parameter}}\n    return side * side;\n}\n\n// You call:\nsquare(4);",
+        why: "side sits in the method's header, in the parentheses. A parameter is the variable in the header.",
+        rule: "A parameter is the variable in the method's header. An argument is the value you pass in the call.",
+        traps: ["same name for both", "a literal as the argument", "width * 2 as the argument"]
+      },
+      {
+        number: "12", id: "pass-value", name: "Does the caller's variable change?", unit: "Unit 3: methods", status: "Proposed",
+        question: "After the call, what does main print?",
+        left: "5", right: "6", answer: "left", changes: true,
+        code: "public static void addOne(int n) {\n    n = n + 1;\n}\n\n// In main:\nint count = 5;\naddOne(count);\nSystem.out.println(count);",
+        fix: "public static {{int}} addOne(int n) {\n    n = n + 1;\n    {{return n;}}\n}\n\n// In main:\nint count = 5;\n{{count = }}addOne(count);\nSystem.out.println(count);",
+        why: "n is a copy of count, so changing n leaves count at 5. To change count, return n and store it.",
+        rule: "Java passes a copy of the value. Changing an int or String parameter doesn't touch the caller's variable.",
+        traps: ["int", "String (word = word + \"!\")", "an array element", "a whole new array assigned to the parameter"]
+      },
+      {
+        number: "13", id: "static-call", name: "Static or not?", unit: "Unit 3: methods", status: "Proposed",
+        question: "How do you call this method from Main?",
+        left: "ClassName.method()", right: "object.method()", answer: "left",
+        code: "// Circle.java\npublic class Circle {\n    public static double area(double r) {\n        return 3.14 * r * r;\n    }\n}\n\n// In Main's main method:\ndouble size = area(2.0);",
+        fix: "// Circle.java\npublic class Circle {\n    public static double area(double r) {\n        return 3.14 * r * r;\n    }\n}\n\n// In Main's main method:\ndouble size = {{Circle.}}area(2.0);",
+        why: "area is static, so it belongs to the class. Call it on the class name: Circle.area(2.0).",
+        rule: "A static method belongs to the class, so call it on the class name. A non-static one needs an object.",
+        traps: ["Math.sqrt", "Integer.parseInt", "scanner.nextInt()", "word.length()", "static called inside its own class"]
+      },
+
+      {
+        number: "14", id: "immutable", name: "Does the String change?", unit: "Unit 4: Strings and arrays", status: "Proposed",
+        question: "After this code, has word changed?",
+        left: "Changed", right: "Not changed", answer: "right",
+        code: "String word = \"java\";\nword.toUpperCase();\nSystem.out.println(word);",
+        fix: "String word = \"java\";\n{{word = }}word.toUpperCase();\nSystem.out.println(word);",
+        why: "toUpperCase() gives back a new String; the old one never changes. Store the result to keep it.",
+        rule: "String methods give back a new String. Assign the result to change the variable.",
+        traps: ["word = word.trim();", "word.replace(\"a\", \"o\");", "word + \"!\"; alone", "word += \"!\";"]
+      },
+      {
+        number: "15", id: "length", name: "length or length()?", unit: "Unit 4: Strings and arrays", status: "Proposed",
+        question: "Which goes in the blank?",
+        left: ".length", right: ".length()", answer: "left",
+        code: "int[] scores = {90, 85, 70};\nint n = scores____;\nSystem.out.println(n);",
+        fix: "int[] scores = {90, 85, 70};\nint n = scores{{.length}};\nSystem.out.println(n);",
+        why: "scores is an array. An array's length is a field, so there are no parentheses. Only a String has length().",
+        rule: "An array's length is a field (no parentheses). A String's length() is a method.",
+        traps: ["args.length", "name.length()", "names.length vs names[0].length()"]
+      },
+      {
+        number: "16", id: "index", name: "Works or crashes?", unit: "Unit 4: Strings and arrays", status: "Proposed",
+        question: "Does this line work or crash?",
+        left: "Works", right: "Crashes", answer: "right",
+        code: "int[] scores = {90, 85, 70};\nint last = scores[scores.length];\nSystem.out.println(last);",
+        fix: "int[] scores = {90, 85, 70};\nint last = scores[scores.length {{- 1}}];\nSystem.out.println(last);",
+        why: "scores has 3 items, at indexes 0, 1 and 2. Index 3 doesn't exist, so the program crashes.",
+        rule: "Indexes go from 0 to length - 1, for arrays and for charAt.",
+        traps: ["[0]", "[length - 1]", "charAt(word.length())", "i <= arr.length in a loop", "an empty array"]
+      },
+      {
+        number: "17", id: "primitive", name: "Primitive or object?", unit: "Unit 4: Strings and arrays", status: "Proposed",
+        question: "What kind of type is this?",
+        left: "Primitive", right: "Object (reference)", answer: "right",
+        code: "[[String]] name = \"Rex\";\nint age = 3;",
+        fix: "String name = \"Rex\";   {{// capital S: an object type}}\nint age = 3;",
+        why: "String starts with a capital letter. The 8 primitives are all lowercase, so String is an object.",
+        rule: "The 8 primitives are lowercase (int, double, boolean, char ...). Everything else, including String and arrays, is an object type.",
+        traps: ["String", "int[]", "char", "Dog", "double", "boolean[]"]
+      },
+
+      {
+        number: "18", id: "constructor", name: "Constructor or method?", unit: "Unit 5: classes and objects", status: "Proposed",
+        question: "What is the highlighted line?",
+        left: "Constructor", right: "Method", answer: "left",
+        code: "public class Dog {\n    private String name;\n\n    public [[Dog]](String name) {\n        this.name = name;\n    }\n}",
+        fix: "public class Dog {\n    private String name;\n\n    public Dog(String name) {   {{// class name, no return type}}\n        this.name = name;\n    }\n}",
+        why: "It has the class's name and no return type, not even void. That makes it a constructor.",
+        rule: "A constructor has the class's name and no return type, not even void.",
+        traps: ["public void Dog() (a method)", "makeDog()", "a constructor with no parameters"]
+      },
+      {
+        number: "19", id: "field-local", name: "Field or local variable?", unit: "Unit 5: classes and objects", status: "Proposed",
+        question: "What is the highlighted variable?",
+        left: "Field", right: "Local variable", answer: "left",
+        code: "public class Dog {\n    private int age;\n\n    public void birthday() {\n        [[age]] = age + 1;\n    }\n}",
+        fix: "public class Dog {\n    private int age;   {{// declared in the class: a field}}\n\n    public void birthday() {\n        age = age + 1;\n    }\n}",
+        why: "age is declared in the class, outside every method, so it lives as long as the Dog does.",
+        rule: "Fields are declared in the class, outside every method. Locals live inside one method.",
+        traps: ["a parameter (local)", "a loop counter", "a local that shadows a field"]
+      },
+      {
+        number: "20", id: "this", name: "Needs this.?", unit: "Unit 5: classes and objects", status: "Proposed",
+        question: "Does this line need this.?",
+        left: "Needs this.", right: "Fine as it is", answer: "left",
+        code: "public class Dog {\n    private String name;\n\n    public Dog(String name) {\n        name = name;\n    }\n}",
+        fix: "public class Dog {\n    private String name;\n\n    public Dog(String name) {\n        {{this.}}name = name;\n    }\n}",
+        why: "The parameter and the field are both called name. Plain name means the parameter, so this.name is the field.",
+        rule: "When a parameter has the same name as a field, this.name is the field and plain name is the parameter.",
+        traps: ["name = n; (different names)", "this. where it's optional", "a method that only reads the field"]
+      },
+      {
+        number: "21", id: "get-set", name: "Getter or setter?", unit: "Unit 5: classes and objects", status: "Proposed",
+        question: "What kind of method is this?",
+        left: "Getter", right: "Setter", answer: "left",
+        code: "public class Dog {\n    private int age;\n\n    public int getAge() {\n        return age;\n    }\n}",
+        fix: "public class Dog {\n    private int age;\n\n    public int getAge() {   {{// gives back age: a getter}}\n        return age;\n    }\n}",
+        why: "getAge() takes nothing and returns age. A getter gives back a field; a setter takes a value and stores it.",
+        rule: "A getter returns a field's value and takes nothing. A setter takes a value and stores it, returning void.",
+        traps: ["isHungry() (boolean getter)", "a setter that checks first", "a method that does both"]
+      },
+      {
+        number: "22", id: "error-kind", name: "Compile error or runtime error?", unit: "Unit 5: classes and objects", status: "Proposed",
+        question: "When does this go wrong?",
+        left: "Won't compile", right: "Crashes when run", answer: "right",
+        code: "int pizzas = 10;\nint people = 0;\nint each = pizzas / people;",
+        fix: "int pizzas = 10;\nint people = 0;\nint each = pizzas / people;   {{// compiles, then crashes: / by zero}}",
+        why: "The types are all fine, so it compiles. Dividing an int by 0 only fails when the program runs.",
+        rule: "The compiler catches wrong types, missing pieces and unknown names. A crash happens only when the program runs.",
+        traps: ["a missing semicolon", "a String in an int", "null.length()", "an undeclared variable", "Integer.parseInt(\"ten\")"]
+      }
+    ];
+
+    var cardState = {};   // topic id -> { revealed: true or false, picked: "left", "right" or null }
+
+    function sideClass(topic, side, state) {
+      if (!state.revealed) return "side";
+      if (state.picked === side) return "side picked " + (side === topic.answer ? "correct" : "wrong");
+      if (side === topic.answer) return state.picked ? "side answer" : "side picked correct";
+      return "side";
+    }
+
+    function feedbackHtml(topic, state) {
+      var answerLabel = escapeHtml(topic[topic.answer]);
+      var kind = "right";
+      var verdict = "Answer: " + answerLabel;
+      if (state.picked) {
+        kind = state.picked === topic.answer ? "right" : "wrong";
+        verdict = kind === "right" ? "Correct!" : "Not quite. The answer is " + answerLabel + ".";
+      }
+      return '<div class="fb ' + kind + '"><p class="verdict">' + verdict + '</p><p class="why">' +
+        escapeHtml(topic.why) + "</p></div>";
+    }
+
+    function sidesHtml(topic, state) {
+      var lock = state.revealed ? " disabled" : "";
+      return '<div class="sides">' +
+        '<button class="' + sideClass(topic, "left", state) + '" data-side="left"' + lock + '><span class="key">&larr;</span> ' + escapeHtml(topic.left) + "</button>" +
+        '<button class="' + sideClass(topic, "right", state) + '" data-side="right"' + lock + ">" + escapeHtml(topic.right) + ' <span class="key">&rarr;</span></button>' +
+        "</div>";
+    }
+
+    function cardHtml(topic) {
+      var state = cardState[topic.id];
+      var badge = topic.status === "Built" ? "built" : "proposed";
+      var traps = topic.traps.map(function (trap) { return "<li>" + escapeHtml(trap) + "</li>"; }).join("");
+      return '<div class="card-head"><span class="num">' + topic.number + "</span>" +
+          '<span class="name">' + escapeHtml(topic.name) + "</span><code>" + topic.id + "</code>" +
+          '<span class="badge ' + badge + '">' + topic.status + "</span></div>" +
+        '<p class="rule">' + escapeHtml(topic.rule) + "</p>" +
+        '<p class="question">' + escapeHtml(topic.question) + "</p>" +
+        '<div class="code-wrap"><pre>' + highlightJava(state.revealed ? topic.fix : topic.code) + "</pre>" +
+          (state.revealed ? '<span class="code-tag">Correct code</span>' : "") + "</div>" +
+        sidesHtml(topic, state) +
+        (topic.changes ? '<p class="changes">Sides change per card. These labels are just this example\'s.</p>' : "") +
+        (state.revealed ? feedbackHtml(topic, state) : "") +
+        '<div class="card-foot"><button data-toggle="1">' + (state.revealed ? "Hide answer" : "Show answer") + "</button></div>" +
+        '<p class="traps-label">Traps the deck must cover</p><ul class="chips">' + traps + "</ul>";
+    }
+
+    function renderCard(topic) {
+      document.getElementById("topic-" + topic.id).innerHTML = cardHtml(topic);
+    }
+
+    function setRevealed(topic, revealed, picked) {
+      cardState[topic.id] = { revealed: revealed, picked: revealed ? picked : null };
+      renderCard(topic);
+    }
+
+    function setAll(revealed) {
+      TOPICS.forEach(function (topic) { setRevealed(topic, revealed, null); });
+    }
+
+    function groupByUnit() {
+      var units = [];
+      TOPICS.forEach(function (topic) {
+        var last = units[units.length - 1];
+        if (!last || last.name !== topic.unit) {
+          last = { name: topic.unit, topics: [] };
+          units.push(last);
+        }
+        last.topics.push(topic);
+      });
+      return units;
+    }
+
+    function buildPage() {
+      var units = groupByUnit();
+
+      document.getElementById("toc").innerHTML = units.map(function (unit) {
+        var links = unit.topics.map(function (topic) {
+          return '<a href="#topic-' + topic.id + '">' + topic.number + ". " + escapeHtml(topic.name) + "</a>";
+        }).join("");
+        return "<div><strong>" + escapeHtml(unit.name) + "</strong>" + links + "</div>";
+      }).join("");
+
+      document.getElementById("units").innerHTML = units.map(function (unit) {
+        var cards = unit.topics.map(function (topic) {
+          return '<article class="card" id="topic-' + topic.id + '"></article>';
+        }).join("");
+        return '<h2 class="unit">' + escapeHtml(unit.name) + '</h2><div class="grid">' + cards + "</div>";
+      }).join("");
+
+      TOPICS.forEach(function (topic) {
+        cardState[topic.id] = { revealed: false, picked: null };
+        renderCard(topic);
+        document.getElementById("topic-" + topic.id).addEventListener("click", function (event) {
+          var button = event.target.closest("button");
+          if (!button || button.disabled) return;
+          if (button.dataset.toggle) setRevealed(topic, !cardState[topic.id].revealed, null);
+          else setRevealed(topic, true, button.dataset.side);
+        });
+      });
+    }
+
+    buildPage();
+    document.getElementById("show-all").addEventListener("click", function () { setAll(true); });
+    document.getElementById("hide-all").addEventListener("click", function () { setAll(false); });
+    if (location.hash === "#answers") setAll(true);
+  </script>
+</body>
+</html>

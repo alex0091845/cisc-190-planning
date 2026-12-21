@@ -27,13 +27,18 @@
         <span id="deck-name"></span>
       </div>
       <p id="question"></p>
-      <pre id="code"></pre>
+      <div class="code-wrap">
+        <pre id="code"></pre>
+        <span id="code-tag" hidden>Correct code</span>
+      </div>
       <div class="sides">
         <button id="left" class="side"><span class="key">&larr;</span> <span class="label"></span></button>
         <button id="right" class="side"><span class="label"></span> <span class="key">&rarr;</span></button>
       </div>
       <div id="feedback" hidden>
+        <p id="verdict"></p>
         <p id="why"></p>
+        <div class="timer-track"><div id="timer"></div></div>
         <button id="next" class="primary">Next <span class="key">Space</span></button>
       </div>
     </section>
@@ -41,7 +46,12 @@
     <!-- End of round -->
     <section id="done" hidden>
       <h2>Round done</h2>
-      <div id="missed"></div>
+      <p id="score"></p>
+      <div class="row filters">
+        <button id="filter-all">All cards</button>
+        <button id="filter-missed">Missed only</button>
+      </div>
+      <ol id="review"></ol>
       <div class="row">
         <button id="retry" class="primary">Practice the missed ones</button>
         <button id="again">New round</button>
@@ -51,6 +61,7 @@
   </main>
 
   <!-- Plain scripts, no modules, so the page also works opened straight from a file -->
+  <script src="highlight.js"></script>
   <script src="decks.js"></script>
   <script src="generator.js"></script>
   <script src="game.js"></script>

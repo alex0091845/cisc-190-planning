@@ -1,16 +1,21 @@
 // Java quick drills: one two-sided engine, many decks (see decks.js).
-// No points and no timer. A miss shows a one-line reason and waits for Next.
+// No points and no timer. After every answer the card turns into the correct
+// code. A right answer moves on by itself after a short pause; a miss waits
+// for Next, so it costs more time than a slow answer.
 
 var ROUND_SIZE = 8;
 var GENERATED_PER_DECK = 10;   // random cards added to each deck's pool every round
+var RIGHT_PAUSE_MS = 1600;     // how long a right answer stays on screen
+var MISS_LOCK_MS = 700;        // Next can't be pressed right away after a miss
 
 var $ = function (id) { return document.getElementById(id); };
 
 var state = "picker";   // "picker" | "question" | "feedback" | "done"
 var round = [];         // cards in this round, each with its deck attached
 var index = 0;
-var missed = [];
+var results = [];       // one per answered card: { item, pick, right }
 var lastPick = [];      // deck ids chosen on the picker
+var timers = [];        // pending pause timers, cleared when the card changes
 
 // ---------- Topic picker ----------
 
@@ -66,7 +71,7 @@ function shuffle(list) {
 function startRound(pool) {
   round = shuffle(pool).slice(0, ROUND_SIZE);
   index = 0;
-  missed = [];
+  results = [];
   show("play");
   showCard();
 }
@@ -75,33 +80,37 @@ function show(section) {
   ["picker", "play", "done"].forEach(function (id) { $(id).hidden = id !== section; });
 }
 
-// ---------- One card ----------
-
-function escapeHtml(s) {
-  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+// The correct code for a card: its own fix, or the one its deck builds.
+function fixedCode(item) {
+  if (item.card.fix) return item.card.fix;
+  if (item.deck.fix) return item.deck.fix(item.card);
+  return item.card.code;
 }
 
-// Dim comment lines, highlight the ____ blank and a [[highlighted]] name.
-function renderCode(code) {
-  return code.split("\n").map(function (line) {
-    var html = escapeHtml(line)
-      .replace(/____/g, '<span class="blank">____</span>')
-      .replace(/\[\[(\w+)\]\]/g, '<span class="hl">$1</span>')
-      .replace(/(\s*\/\/.*)$/, '<span class="comment">$1</span>');
-    return html;
-  }).join("\n");
+// A side's label: the card's own (card.left / card.right) or the deck's.
+function sideLabel(item, side) {
+  return item.card[side] || item.deck[side];
+}
+
+// ---------- One card ----------
+
+function clearTimers() {
+  timers.forEach(clearTimeout);
+  timers = [];
 }
 
 function showCard() {
+  clearTimers();
   var item = round[index];
   $("progress").textContent = "Card " + (index + 1) + " of " + round.length;
   $("deck-name").textContent = item.deck.name;
   $("question").textContent = item.deck.question;
-  $("code").innerHTML = renderCode(item.card.code);
-  $("left").querySelector(".label").textContent = item.deck.left;
-  $("right").querySelector(".label").textContent = item.deck.right;
+  $("code").innerHTML = highlightJava(item.card.code);
+  $("code-tag").hidden = true;
+  $("left").querySelector(".label").textContent = sideLabel(item, "left");
+  $("right").querySelector(".label").textContent = sideLabel(item, "right");
   ["left", "right"].forEach(function (side) {
-    $(side).classList.remove("correct", "wrong");
+    $(side).className = "side";
     $(side).disabled = false;
   });
   $("feedback").hidden = true;
@@ -110,57 +119,101 @@ function showCard() {
 
 function choose(side) {
   if (state !== "question") return;
+  state = "feedback";
   var item = round[index];
-  if (side === item.card.answer) {
-    goNext();
-    return;
-  }
-  // A miss: mark both sides, show the reason, and wait for Next.
-  missed.push(item);
-  $(side).classList.add("wrong");
-  $(item.card.answer).classList.add("correct");
+  var right = side === item.card.answer;
+  results.push({ item: item, pick: side, right: right });
+
+  // Mark the pick green or red; after a miss, outline the right side too.
   $("left").disabled = true;
   $("right").disabled = true;
-  var answerLabel = item.deck[item.card.answer];
-  $("why").textContent = "Answer: " + answerLabel + ". " + item.card.why;
+  $(side).classList.add("picked", right ? "correct" : "wrong");
+  if (!right) $(item.card.answer).classList.add("answer");
+
+  // The card turns into the correct code, right or wrong.
+  $("code").innerHTML = highlightJava(fixedCode(item));
+  $("code-tag").hidden = false;
+
+  $("verdict").textContent = right ? "Right!" : "Not quite. The answer is " + sideLabel(item, item.card.answer) + ".";
+  $("why").textContent = item.card.why;
+  $("feedback").className = right ? "right" : "wrong";
   $("feedback").hidden = false;
-  state = "feedback";
+
+  var bar = $("timer");
+  if (right) {
+    // A bar empties over the pause, then the next card comes up.
+    $("next").disabled = false;
+    bar.hidden = false;
+    bar.style.transition = "none";
+    bar.style.width = "100%";
+    void bar.offsetWidth;   // restart the transition
+    bar.style.transition = "width " + RIGHT_PAUSE_MS + "ms linear";
+    bar.style.width = "0%";
+    timers.push(setTimeout(goNext, RIGHT_PAUSE_MS));
+  } else {
+    bar.hidden = true;
+    $("next").disabled = true;
+    timers.push(setTimeout(function () { $("next").disabled = false; }, MISS_LOCK_MS));
+  }
 }
 
 function goNext() {
+  if (state !== "feedback" || $("next").disabled) return;
   index++;
   if (index < round.length) showCard();
   else finishRound();
 }
 
-// ---------- End of round ----------
+// ---------- End of round: review every card ----------
+
+function missedItems() {
+  return results.filter(function (r) { return !r.right; }).map(function (r) { return r.item; });
+}
 
 function finishRound() {
+  clearTimers();
   state = "done";
-  var box = $("missed");
-  box.innerHTML = "";
-  if (missed.length === 0) {
-    box.innerHTML = "<p>No misses this round.</p>";
-  } else {
-    var p = document.createElement("p");
-    p.textContent = "These are worth another look:";
-    box.appendChild(p);
-    missed.forEach(function (item) {
-      var div = document.createElement("div");
-      div.className = "item";
-      div.innerHTML =
-        "<strong>" + escapeHtml(item.deck.name) + "</strong>" +
-        "<pre>" + renderCode(item.card.code) + "</pre>" +
-        "<div>Answer: <strong>" + escapeHtml(item.deck[item.card.answer]) + "</strong>. " +
-        escapeHtml(item.card.why) + "</div>";
-      box.appendChild(div);
-    });
-  }
-  $("retry").hidden = missed.length === 0;
+  var misses = missedItems().length;
+  var rightCount = results.length - misses;
+  $("score").textContent = rightCount + " of " + results.length + " right." +
+    (misses === 0 ? " No misses this round." : " Open a card to see it again.");
+
+  var list = $("review");
+  list.innerHTML = "";
+  results.forEach(function (r, i) {
+    var li = document.createElement("li");
+    li.className = r.right ? "right" : "wrong";
+    var details = document.createElement("details");
+    details.open = !r.right;   // misses start open
+    details.innerHTML =
+      "<summary>" +
+        '<span class="mark">' + (r.right ? "&#10003;" : "&#10007;") + "</span>" +
+        '<span class="title">Card ' + (i + 1) + " &middot; " + escapeHtml(r.item.deck.name) + "</span>" +
+        '<span class="pick">You picked ' + escapeHtml(sideLabel(r.item, r.pick)) + "</span>" +
+      "</summary>" +
+      '<p class="q">' + escapeHtml(r.item.deck.question) + "</p>" +
+      "<pre>" + highlightJava(fixedCode(r.item)) + "</pre>" +
+      "<p>Answer: <strong>" + escapeHtml(sideLabel(r.item, r.item.card.answer)) + "</strong>. " +
+        escapeHtml(r.item.card.why) + "</p>";
+    li.appendChild(details);
+    list.appendChild(li);
+  });
+
+  setFilter("all");
+  $("filter-missed").disabled = misses === 0;
+  $("retry").hidden = misses === 0;
   show("done");
 }
 
-$("retry").onclick = function () { startRound(missed); };
+function setFilter(which) {
+  $("review").classList.toggle("only-missed", which === "missed");
+  $("filter-all").classList.toggle("on", which === "all");
+  $("filter-missed").classList.toggle("on", which === "missed");
+}
+
+$("filter-all").onclick = function () { setFilter("all"); };
+$("filter-missed").onclick = function () { setFilter("missed"); };
+$("retry").onclick = function () { startRound(missedItems()); };
 $("again").onclick = function () { startRound(buildPool(lastPick)); };
 $("change").onclick = function () { state = "picker"; show("picker"); };
 
@@ -168,7 +221,7 @@ $("change").onclick = function () { state = "picker"; show("picker"); };
 
 $("left").onclick = function () { this.blur(); choose("left"); };
 $("right").onclick = function () { this.blur(); choose("right"); };
-$("next").onclick = function () { this.blur(); if (state === "feedback") goNext(); };
+$("next").onclick = function () { this.blur(); goNext(); };
 
 document.addEventListener("keydown", function (e) {
   if (state === "question") {

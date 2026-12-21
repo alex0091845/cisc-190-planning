@@ -1,11 +1,13 @@
 // Random card generator, Mad Libs style.
 //
 // Each generated method mixes:
-//   public or private, static or not, a return type, and a name from the word lists.
+// - public or private, static or not, a return type, and a name from the word lists.
 // Its body is just a placeholder comment and, unless it's void, a return of a
 // random value of the right type. Every combination is valid Java.
 //
 // This file adds a generate() function to the matching decks in decks.js.
+// Each card also gets a fix: the correct code, with {{ }} around the part that
+// changed (game.js shows it in green after every answer).
 
 var WORDS = {
   // Nouns: used for class names (capitalized) and variable names.
@@ -29,6 +31,22 @@ var WORDS = {
   // One-word public methods that call a private helper.
   starters: ["start", "run", "go", "begin", "setup", "refresh"]
 };
+
+// What a stored result is called: growDoor() gives grownDoor, countCoin() gives coinCount.
+var RESULT_NAMES = {
+  get: "", count: "Count", find: "found", make: "made", show: "shown", check: "checked",
+  build: "built", feed: "fed", open: "opened", close: "closed", move: "moved",
+  paint: "painted", fix: "fixed", load: "loaded", save: "saved", print: "printed",
+  add: "added", remove: "removed", update: "updated", clean: "cleaned", draw: "drawn",
+  play: "played", sort: "sorted", scan: "scanned", launch: "launched", pick: "picked",
+  toss: "tossed", wash: "washed", measure: "measured", grow: "grown"
+};
+
+function resultName(verb, noun, taken) {
+  var r = RESULT_NAMES[verb];
+  var name = r === "" ? noun : r === "Count" ? noun + "Count" : r + cap(noun);
+  return name === taken ? "the" + cap(noun) : name;
+}
 
 var TYPES = ["void", "int", "double", "float", "boolean", "String", "char"];
 
@@ -56,8 +74,10 @@ function randomMethod(opts) {
     access: opts.access || (chance() ? "public" : "private"),
     isStatic: chance(),
     type: pick(TYPES),
-    name: pick(WORDS.verbs) + cap(pick(WORDS.nouns))
+    verb: pick(WORDS.verbs),
+    noun: pick(WORDS.nouns)
   };
+  m.name = m.verb + cap(m.noun);
   m.value = randomValue(m.type);
   var header = (opts.blank ? "____" : m.access) + (m.isStatic ? " static " : " ") +
     m.type + " " + m.name + "() {";
@@ -81,9 +101,15 @@ function generateReturnCard() {
     ? ["        " + m.name + "();   // the call"]
     : ["        " + cls + " " + obj + " = new " + cls + "();",
        "        " + obj + "." + m.name + "();   // the call"];
-  var code = ["public class " + cls + " {", m.code, "",
-    "    public static void main(String[] args) {"]
-    .concat(callLines, ["    }", "}"]).join("\n");
+  var top = ["public class " + cls + " {", m.code, "", "    public static void main(String[] args) {"];
+  var code = top.concat(callLines, ["    }", "}"]).join("\n");
+  // The fix stores the result, or says there's nothing to store.
+  var callLine = callLines[callLines.length - 1];
+  var stored = resultName(m.verb, m.noun, obj);
+  var fixedCall = m.type === "void"
+    ? callLine.replace("// the call", "{{// void: nothing to store}}")
+    : callLine.replace(/^(\s*)/, "$1{{" + m.type + " " + stored + " = }}");
+  var fix = top.concat(callLines.slice(0, -1), [fixedCall, "    }", "}"]).join("\n");
   var why = m.type === "void"
     ? "It's void, so nothing comes back. " + m.access + (m.isStatic ? " and static don't" : " doesn't") + " change that; only the return type does."
     : "It returns a " + m.type + " (" + m.value + "), so store it or it's lost. " + m.access + (m.isStatic ? " and static don't" : " doesn't") + " change that; only the return type does.";
@@ -91,6 +117,7 @@ function generateReturnCard() {
     code: code,
     answer: m.type === "void" ? "right" : "left",
     why: why,
+    fix: fix,
     generated: true,
     check: { files: [{ name: cls + ".java", source: code }], main: cls }
   };
@@ -130,6 +157,7 @@ function generateAccessCard() {
     code: code,
     answer: answer,
     why: why,
+    fix: code.replace("____", "{{" + (answer === "left" ? "public" : "private") + "}}"),
     generated: true,
     check: {
       className: cls,
@@ -214,6 +242,10 @@ function generateNameCard() {
   ];
   var t = pick(templates)();
   var plain = t.line.replace("[[", "").replace("]]", "");
+  var hlName = t.line.match(/\[\[(\w+)\]\]/)[1];
+  var kind = t.answer === CLASS ? "a class"
+    : t.line.indexOf("[[" + hlName + "]](") !== -1 ? "a method" : "a variable";
+  var fix = t.line + "   {{// " + hlName + " is " + kind + "}}";
 
   // Support class so the line compiles, for checking only.
   var support = "public class " + C + " {\n" +
@@ -238,6 +270,7 @@ function generateNameCard() {
     code: t.line,
     answer: t.answer,
     why: t.why,
+    fix: fix,
     generated: true,
     check: { files: [{ name: C + ".java", source: support }], mainBody: mainBody }
   };

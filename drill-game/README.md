@@ -11,11 +11,11 @@
 
 1. Pick one or more topics.
 2. A round is 8 cards, drawn from the hand-written cards plus 10 fresh random cards per topic.
-3. A right answer goes straight to the next card.
-4. A miss shows the right side and a one-line reason, then waits for Next (Space or Enter). So a miss costs more time than a slow answer, without any points.
-5. At the end, the round lists the missed cards, with an option to practice just those.
+3. After every answer, the picked side turns green (with a small pop) or red (with a shake), and the code on the card turns into the **correct code**, with the part that changed in green. For example, `mountain.growDoor();` becomes `String grownDoor = mountain.growDoor();`, and a blank fills in with `public` or `private`. The one-line reason shows too.
+4. A right answer moves on by itself after 1.6 seconds (a bar empties; Space skips the wait). A miss also outlines the right side and waits for Next (Space or Enter), which unlocks after 0.7 seconds. So a miss costs more time than a slow answer, without any points.
+5. At the end, the round lists every card with a ✓ or ✗, what the student picked, the correct code and the reason. Misses start open, a filter shows only them, and a button practices just those.
 
-There are no points and no timer.
+There are no points and no timer. The code is syntax highlighted (`highlight.js`), in colors close to a dark editor theme.
 
 ## Decks so far
 
@@ -44,19 +44,27 @@ Each body is a `// code goes here` comment, then a return of a random value of t
 - **Public or private:** half the time Main calls the method (answer: public), and half the time only another method in the same class calls it (answer: private). That keeps the same convention as the hand-written cards.
 - **Class name or not:** a line like `Robot robot = new Robot();` or `System.out.println(cat);` with one name highlighted.
 
-The generated cards were checked by compiling 900 of them with Java 21: every correct answer compiles; storing a void method's result fails; and making a method private fails wherever Main calls it.
+## Checking the decks
+
+Run `node check.js` in this folder (needs Node and a JDK). It lints every card against `STYLE.md` and compiles 300 random cards per deck: every correct code must compile, storing a void method's result must fail, and making a method private must fail wherever Main calls it. Last run (Dec 20): about 1,100 compiles, 0 errors, 0 warnings, with JDK 23.
 
 ## Files
 
 - `index.html`: the page
 - `style.css`: the look
 - `decks.js`: the hand-written cards. To add a topic, add a deck with a question, two side labels and cards.
+- `highlight.js`: the Java syntax highlighter, and the card markers (`____`, `[[name]]`, `{{changed part}}`)
 - `generator.js`: the word lists and the random card builders. Add words to `WORDS` to get more names.
-- `game.js`: the engine (topic picker, rounds, keyboard and clicks)
+- `game.js`: the engine (topic picker, rounds, feedback, end-of-round review, keyboard and clicks)
+- `check.js`: the deck checker (lint and compile)
+- `STYLE.md`: the house style for cards and code
+- `TOPICS.md`: 22 more topics, written as a brief for agents that build decks. Each build ends with `node check.js` and a review by the `deck-reviewer` agent (`.claude/agents/deck-reviewer.md`).
 
 ## Open
 
 - Are 8 cards the right round length?
-- Which topics come next? Each deck needs a question with exactly two sides.
+- Which topics come next? See `TOPICS.md`.
+- Mastery levels per topic: which names, and what earns each level.
+- Is 1.6 seconds the right pause after a right answer?
 - Should random cards also mix in fields (variables) and parameters, or stay with methods only?
 - Where to host it for students (GitHub Pages on a public repo, Canvas, or the college's site).

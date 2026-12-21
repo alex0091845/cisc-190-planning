@@ -24,3 +24,8 @@ Everything here waits on Alex.
 - Build a roadmap with the AI first, or start from the one in the repo?
 - Does Shadertoy run on the classroom computers, if the dry run ever becomes a class activity?
 - Which new steps from the dry run go into the learning loop?
+
+## Drill game
+- Which topics from `drill-game/TOPICS.md` get built first?
+- Mastery levels per topic: which set of names, and what earns each level?
+- Is 1.6 seconds the right pause after a right answer?
