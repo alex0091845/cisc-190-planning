@@ -18,11 +18,44 @@
 // draws a box (<< >>) around that spot in the correct code.
 // generator.js adds random cards to the decks too.
 
+// Where text first appears in code outside {{ }}, or -1.
+function findOutsideFix(code, text) {
+  var masked = code.replace(/\{\{.*?\}\}/g, function (m) { return new Array(m.length + 1).join("\u0000"); });
+  return masked.indexOf(text);
+}
+
+function boxAt(code, at, text) {
+  return code.slice(0, at) + "<<" + text + ">>" + code.slice(at + text.length);
+}
+
 // Box the card's clue (card.clue) where it first appears in the code.
+// If the correct code changed the clue, box the line's first word (its type) instead.
 function boxClue(card, code) {
-  var at = code.indexOf(card.clue);
-  if (at === -1) return code;
-  return code.slice(0, at) + "<<" + card.clue + ">>" + code.slice(at + card.clue.length);
+  var at = findOutsideFix(code, card.clue);
+  if (at !== -1) return boxAt(code, at, card.clue);
+  var first = /^(\s*)(\w+)/m.exec(code);
+  if (first && findOutsideFix(code, first[2]) === first.index + first[1].length) {
+    return boxAt(code, first.index + first[1].length, first[2]);
+  }
+  return code;
+}
+
+// The Java a student reads: card markers taken out.
+function stripMarks(code) {
+  return code.replace(/\{\{(.*?)\}\}/g, "$1").replace(/\[\[(\w+)\]\]/g, "$1");
+}
+
+// For decks whose sides change: a fix that notes the output on the last line.
+function notePrints(card) {
+  var lines = card.code.split("\n");
+  var last = lines.length - 1;
+  lines[last] = lines[last] + "   {{// prints " + card[card.answer] + "}}";
+  return lines.join("\n");
+}
+
+// Box the [[highlighted]] name.
+function boxHighlighted(card, code) {
+  return code.replace(/\[\[\w+\]\]/, "<<$&>>");
 }
 
 var DECKS = [

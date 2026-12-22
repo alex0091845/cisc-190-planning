@@ -90,6 +90,20 @@ function randomMethod(opts) {
 
 function noun() { return pick(WORDS.nouns); }
 
+// Two answers for a card whose sides change: the right one and the usual
+// wrong one, in random order.
+function twoSides(right, wrong) {
+  var rightOnLeft = chance();
+  return { left: rightOnLeft ? right : wrong, right: rightOnLeft ? wrong : right,
+    answer: rightOnLeft ? "left" : "right" };
+}
+
+// Copy the fields of b onto a, and give a back.
+function withFields(a, b) {
+  Object.keys(b).forEach(function (k) { a[k] = b[k]; });
+  return a;
+}
+
 // ---------- Return values ----------
 // The method and its call sit in one class, so public or private and static or not
 // all compile. Only the return type decides the answer.

@@ -20,12 +20,17 @@ var timers = [];        // pending pause timers, cleared when the card changes
 
 // ---------- Topic picker ----------
 
-DECKS.forEach(function (deck, i) {
+// Topics in course order: by their week in schedule.js, then as listed.
+function byWeek(a, b) {
+  return (DECK_WEEKS[a.id] || 99) - (DECK_WEEKS[b.id] || 99);
+}
+
+DECKS.slice().sort(byWeek).forEach(function (deck) {
   var label = document.createElement("label");
   var box = document.createElement("input");
   box.type = "checkbox";
   box.value = deck.id;
-  box.checked = i === 0;            // return values on by default
+  box.checked = deck.id === "return";   // return values on by default
   label.appendChild(box);
   var count = deck.cards.length === 0 ? "random cards"
     : deck.cards.length + " cards" + (deck.generate ? " + random ones" : "");

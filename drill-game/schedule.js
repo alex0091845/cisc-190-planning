@@ -13,13 +13,19 @@ var SEMESTER = {
 };
 
 // The teaching week when each deck's topic comes up. GUESSED: change freely.
+// The order follows drill-game/TOPICS.md: values and types, then decisions and
+// loops, methods, Strings and arrays, and classes. Ids with no deck are skipped.
 var DECK_WEEKS = {
-  names: 2,               // class names vs variable and method names
-  predict: 3,             // predict the output (values, types, + and /)
-  "print-return": 4,      // printing or returning (first methods)
-  return: 5,              // return values (methods unit)
-  tool: 6,                // problem to tool (if or loop, variable or method)
-  access: 9               // public or private (classes unit)
+  names: 2, fits: 2, quotes: 2,                          // values and types
+  predict: 3, divide: 3, cast: 3,
+  "equals-sign": 4, logic: 4, branch: 4,                 // decisions and loops
+  "loop-count": 5, stops: 5, "string-equals": 5,
+  tool: 6, "print-return": 6, "param-arg": 6,            // methods
+  return: 7, "pass-value": 7, "static-call": 7,
+  immutable: 8, length: 8, index: 8, primitive: 8,       // Strings and arrays
+  access: 9, constructor: 9, "field-local": 9,           // classes and objects
+  "this": 10, "get-set": 10,
+  "error-kind": 11                                       // everything together
 };
 
 // How a "this week" round of ROUND_SIZE cards is made up.
@@ -78,19 +84,26 @@ function currentWeek() {
   return match ? +match[1] : weekOn(new Date());
 }
 
+// The decks in DECK_WEEKS that exist.
+function weekDeckIds() {
+  return Object.keys(DECK_WEEKS).filter(function (id) {
+    return DECKS.some(function (deck) { return deck.id === id; });
+  });
+}
+
 // This week's decks: the ones with the latest week that has already started.
 function thisWeeksDeckIds(week) {
   var latest = 0;
-  Object.keys(DECK_WEEKS).forEach(function (id) {
+  weekDeckIds().forEach(function (id) {
     if (DECK_WEEKS[id] <= week && DECK_WEEKS[id] > latest) latest = DECK_WEEKS[id];
   });
-  return Object.keys(DECK_WEEKS).filter(function (id) {
+  return weekDeckIds().filter(function (id) {
     return latest > 0 && DECK_WEEKS[id] === latest;
   });
 }
 
 function reviewDeckIds(week, skip) {
-  return Object.keys(DECK_WEEKS).filter(function (id) {
+  return weekDeckIds().filter(function (id) {
     var back = week - DECK_WEEKS[id];
     return back >= WEEK_MIX.backFrom && back <= WEEK_MIX.backTo && skip.indexOf(id) === -1;
   });

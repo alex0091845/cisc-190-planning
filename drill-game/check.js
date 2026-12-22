@@ -7,6 +7,9 @@
 //    Main uses) must fail. For the problem-to-tool, printing-or-returning and
 //    predict decks, hand-written cards compile too, and predict cards also run:
 //    the printed output must match the right side and not the other.
+//    Decks with a checks(card) function (the ones in decks/) say for each card
+//    what must compile, what must not, and what a run must print; every
+//    hand-written card and 100 random cards per deck are checked that way.
 //    Other hand-written cards are snippets, so a reviewer checks those.
 //
 // Prints each problem and exits with 1 if there are any errors.
@@ -18,6 +21,7 @@ var vm = require("vm");
 var childProcess = require("child_process");
 
 var GENERATED_TO_CHECK = 300;
+var GENERATED_TO_CHECK_BY_SPEC = 100;   // random cards per deck with checks(card)
 var MAX_LINE = 72;
 var MAX_WHY = 160;
 
@@ -25,7 +29,12 @@ var MAX_WHY = 160;
 
 var sandbox = {};
 vm.createContext(sandbox);
-["highlight.js", "decks.js", "generator.js"].forEach(function (file) {
+// The scripts index.html loads, in its order, up to the game itself.
+var pageScripts = (fs.readFileSync(path.join(__dirname, "index.html"), "utf8")
+  .match(/<script src="[^"?]+/g) || [])
+  .map(function (tag) { return tag.slice('<script src="'.length); })
+  .filter(function (file) { return file !== "schedule.js" && file !== "game.js"; });
+pageScripts.forEach(function (file) {
   var source = fs.readFileSync(path.join(__dirname, file), "utf8");
   vm.runInContext(source, sandbox, { filename: file });   // top-level vars land on sandbox
 });
@@ -173,6 +182,34 @@ DECKS.forEach(function (deck) {
   deck.cards.forEach(function (card, i) { checkSnippetCard(deck, card, deck.id + " card " + (i + 1)); });
 });
 
+// ---------- Decks that say how each card is checked: deck.checks(card) ----------
+// Each item is one of:
+//   { expect: "pass" or "fail", main: "statements" }      compiled inside main
+//   { expect: "pass" or "fail", members: "fields and methods" }   inside class Main
+//   { expect: "pass" or "fail", files: [{ name, source }] }
+//   { run: "statements", members: "optional", prints: "text" } run, and what it prints
+//      (a crash prints "!" and the exception's name, like "!ArithmeticException")
+//   { run: ..., forever: true } or { run: ..., forever: false }  for loops that may not stop
+var specRuns = [];     // run in one program, each card in its own class
+var foreverRuns = [];  // run one by one with a time limit
+
+function checkBySpec(deck, card, label) {
+  deck.checks(card).forEach(function (item, n) {
+    var name = label + " (check " + (n + 1) + ")";
+    if (item.run !== undefined) {
+      if (item.forever !== undefined) foreverRuns.push({ label: name, item: item, code: card.code });
+      else specRuns.push({ label: name, item: item, code: card.code });
+    } else if (item.main !== undefined) addCheck(name, item.expect, [mainFile(item.main)], deck, card);
+    else if (item.members !== undefined) addCheck(name, item.expect, [classFile(item.members)], deck, card);
+    else if (item.files) addCheck(name, item.expect, item.files, deck, card);
+  });
+}
+
+DECKS.forEach(function (deck) {
+  if (!deck.checks) return;
+  deck.cards.forEach(function (card, i) { checkBySpec(deck, card, deck.id + " card " + (i + 1)); });
+});
+
 function mainFile(body) {
   var indented = body.split("\n").map(function (l) { return "        " + l; }).join("\n");
   return { name: "Main.java",
@@ -211,6 +248,11 @@ DECKS.forEach(function (deck) {
       lintSides(deck, card, label);
       lintLook(deck, card, label);
       checkSnippetCard(deck, card, label);
+    } else if (deck.checks) {
+      lintSides(deck, card, label);
+      lintLook(deck, card, label);
+      checkBySpec(deck, card, label);
+      if (i + 1 >= GENERATED_TO_CHECK_BY_SPEC) break;
     } else {
       warnings.push(deck.id + ": random cards are not compiled yet; add a case to check.js");
       break;
@@ -277,12 +319,73 @@ function runPredictCards() {
 }
 runPredictCards();
 
+function javaRunnerSource() {
+  var classes = specRuns.map(function (r, i) {
+    return "    static class Card" + i + " {\n" + indent(r.item.members || "", 8) +
+      "\n        static void run() throws Exception {\n" + indent(r.item.run, 12) + "\n        }\n    }";
+  });
+  var calls = specRuns.map(function (r, i) {
+    return '        System.out.println("@@@' + i + '");\n        System.out.println(go(Card' + i + "::run));";
+  });
+  return "import java.io.*;\n\npublic class SpecRunner {\n" +
+    "    interface Body { void run() throws Exception; }\n" +
+    "    static String go(Body body) {\n" +
+    "        ByteArrayOutputStream bytes = new ByteArrayOutputStream();\n" +
+    "        PrintStream old = System.out;\n" +
+    "        System.setOut(new PrintStream(bytes, true));\n" +
+    "        String crash = null;\n" +
+    "        try { body.run(); } catch (Throwable e) { crash = \"!\" + e.getClass().getSimpleName(); }\n" +
+    "        System.setOut(old);\n" +
+    "        return crash != null ? crash : bytes.toString().trim();\n" +
+    "    }\n" + classes.join("\n") +
+    "\n    public static void main(String[] args) {\n" + calls.join("\n") + "\n    }\n}\n";
+}
+
+function compareRun(r, got) {
+  var want = String(r.item.prints);
+  if (got !== want) errors.push(r.label + ": prints " + JSON.stringify(got) + ", expected " + JSON.stringify(want) + "\n" + r.code);
+}
+
+// Cards whose run is checked: all in one program, outputs split by @@@ lines.
+function runSpecCards() {
+  if (specRuns.length === 0) return;
+  var dir = path.join(root, "spec-run");
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, "SpecRunner.java"), javaRunnerSource());
+  var built = childProcess.spawnSync("javac", ["-d", dir, path.join(dir, "SpecRunner.java")], { encoding: "utf8" });
+  if (built.status !== 0) { errors.push("run checks: the run program does not compile\n" + built.stderr.slice(0, 3000)); return; }
+  var ran = childProcess.spawnSync("java", ["-cp", dir, "SpecRunner"], { encoding: "utf8", timeout: 120000 });
+  var outputs = (ran.stdout || "").split(/^@@@\d+\r?\n/m).slice(1);
+  specRuns.forEach(function (r, i) { compareRun(r, (outputs[i] || "").trim()); });
+}
+runSpecCards();
+
+// Loops that may never stop: each runs alone, with a 2-second limit.
+function runForeverCards() {
+  foreverRuns.forEach(function (r, i) {
+    var dir = path.join(root, "forever" + i);
+    fs.mkdirSync(dir, { recursive: true });
+    var source = "public class Main {\n" + indent(r.item.members || "", 4) +
+      "\n    public static void main(String[] args) {\n" + indent(r.item.run, 8) + "\n    }\n}\n";
+    fs.writeFileSync(path.join(dir, "Main.java"), source);
+    var built = childProcess.spawnSync("javac", ["-d", dir, path.join(dir, "Main.java")], { encoding: "utf8" });
+    if (built.status !== 0) { errors.push(r.label + ": does not compile\n" + built.stderr.slice(0, 2000)); return; }
+    var ran = childProcess.spawnSync("java", ["-cp", dir, "Main"], { encoding: "utf8", timeout: 2000, maxBuffer: 100000 });
+    var stopped = !ran.error && ran.status === 0;
+    if (stopped === r.item.forever) {
+      errors.push(r.label + ": " + (r.item.forever ? "stops, but the answer says it runs forever" : "doesn't stop in 2 seconds") + "\n" + r.code);
+    }
+  });
+}
+runForeverCards();
+
 fs.rmSync(root, { recursive: true, force: true });
 
 // ---------- Report ----------
 
 warnings.forEach(function (w) { console.log("warning  " + w); });
 errors.forEach(function (e) { console.log("ERROR    " + e); });
-console.log("\n" + (checks.length - runs.length) + " compiles and " + runs.length + " runs checked, " +
+var runCount = runs.length + specRuns.length + foreverRuns.length;
+console.log("\n" + (checks.length - runs.length) + " compiles and " + runCount + " runs checked, " +
   errors.length + " errors, " + warnings.length + " warnings.");
 process.exit(errors.length ? 1 : 0);
