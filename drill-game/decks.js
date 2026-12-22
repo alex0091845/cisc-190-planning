@@ -24,6 +24,17 @@ function findOutsideFix(code, text) {
   return masked.indexOf(text);
 }
 
+// Find text that has [[ ]] marks inside it in the code, like
+// "public Dog" in "public [[Dog]]". Returns { at, text } or null.
+function findAroundMarks(code, text) {
+  var masked = code.replace(/\{\{.*?\}\}/g, function (m) { return new Array(m.length + 1).join("\u0000"); });
+  var pattern = text.split("").map(function (ch) {
+    return ch.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }).join("(?:\\[\\[|\\]\\])?");
+  var m = new RegExp(pattern + "(?:\\]\\])?").exec(masked);
+  return m ? { at: m.index, text: m[0] } : null;
+}
+
 function boxAt(code, at, text) {
   return code.slice(0, at) + "<<" + text + ">>" + code.slice(at + text.length);
 }
@@ -33,6 +44,8 @@ function boxAt(code, at, text) {
 function boxClue(card, code) {
   var at = findOutsideFix(code, card.clue);
   if (at !== -1) return boxAt(code, at, card.clue);
+  var marked = findAroundMarks(code, card.clue);
+  if (marked) return boxAt(code, marked.at, marked.text);
   var first = /^(\s*)(\w+)/m.exec(code);
   if (first && findOutsideFix(code, first[2]) === first.index + first[1].length) {
     return boxAt(code, first.index + first[1].length, first[2]);
@@ -51,6 +64,21 @@ function notePrints(card) {
   var last = lines.length - 1;
   lines[last] = lines[last] + "   {{// prints " + card[card.answer] + "}}";
   return lines.join("\n");
+}
+
+// Add a note to line `at`: at its end when it fits in 72 characters,
+// otherwise on its own line just above.
+function noteLine(code, at, note) {
+  var lines = code.split("\n");
+  var line = lines[at];
+  if (stripMarks(line + "   " + note).length <= 72) lines[at] = line + "   " + note;
+  else lines.splice(at, 0, line.match(/^\s*/)[0] + note);
+  return lines.join("\n");
+}
+
+// The index of the first line that holds the [[highlighted]] name.
+function highlightedLine(code) {
+  return code.split("\n").findIndex(function (l) { return l.indexOf("[[") !== -1; });
 }
 
 // Box the [[highlighted]] name.

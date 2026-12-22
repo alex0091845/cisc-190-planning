@@ -5,7 +5,7 @@
 ## How to open it
 
 - **On your computer:** open `index.html` in any browser. It's plain HTML, CSS and JavaScript, with no build step and nothing to install.
-- **On the web:** the folder works as-is on any static host. With GitHub Pages turned on for this repo, it would be at `/drill-game/` on the Pages site. Pages is not turned on. Pages on a private repo needs GitHub Pro or another paid plan, so a small public repo just for the game may be simpler.
+- **On the web:** https://alex0091845.github.io/cisc-190-planning/drill-game/ (GitHub Pages; it updates a minute or two after each push).
 
 ## This week's round (spaced review)
 
@@ -24,7 +24,7 @@ The missed list lives in the browser's local storage, so it stays on that comput
 ### Semester config (top of `schedule.js`)
 
 - **Dates:** SDCCD's Spring 2027 primary session, Monday Feb 1 to May 29, 16 teaching weeks, with spring break (Mar 29 to Apr 2) skipped. During the break, the game stays on week 8.
-- **Which week each deck belongs to: a guess.** Nothing in this repo says yet when each topic is taught, so `DECK_WEEKS` has class names in week 2, predict the output in week 3, printing or returning in week 4, return values in week 5, problem to tool in week 6, and public or private in week 9. Change those numbers to match the course.
+- **Which week each deck belongs to: a guess.** Nothing in this repo says yet when each topic is taught, so `DECK_WEEKS` follows the order of `TOPICS.md`: values and types in weeks 2 and 3, decisions and loops in 4 and 5, methods in 6 and 7, Strings and arrays in 8, classes and objects in 9 and 10, and compile or crash in 11. Each deck is one line there, so moving a unit (for example classes first) means changing those numbers and nothing else. Decks that lean on another topic are listed under the deck table.
 - **The mix:** `WEEK_MIX` sets how many review and missed cards a round gets, and how many weeks back counts as review.
 
 ## How a round works
@@ -40,14 +40,49 @@ There are no points and no timer. The code is syntax highlighted (`highlight.js`
 
 ## Decks so far
 
-| Deck | Question | Sides | Cards |
-|---|---|---|---|
-| Return values | You call square(5). Should you store the result in a variable? (names each card's call, and the calling line is highlighted in blue) | Store it / Don't store it | 12 hand-written + random |
-| Public or private | Which keyword goes in the blank? (Follow the convention.) | public / private | 8 hand-written + random |
-| Class name or not | What is the highlighted name? | Class name / Variable or method name | all random |
-| Problem to tool | Which tool fits this problem? | per card: if / loop, or variable / method | 10 hand-written + random |
-| Printing or returning | Does this method print its result or return it? | Prints it / Returns it | 10 hand-written + random |
-| Predict the output | What does this code print? | per card: the right output and the classic wrong one | 12 hand-written + random |
+28 decks. Every deck also makes random cards. "Per card" sides means each card has its own two answers.
+
+| Deck | Question | Sides | Hand-written cards | Week |
+|---|---|---|---|---|
+| Class name or not | What is the highlighted name? | Class name / Variable or method name | all random | 2 |
+| Will it fit? | Does this line compile? | Compiles / Doesn't compile | 10 | 2 |
+| char or String? | Which type goes in the blank? | char / String | 8 | 2 |
+| Predict the output | What does this code print? | per card | 12 | 3 |
+| Integer division | What does this print? | per card | 8 | 3 |
+| Needs a cast? | Does the last line need a cast? | Needs a cast / Fine as it is | 8 | 3 |
+| = or ==? | Which goes in the blank? | = / == | 8 | 4 |
+| True or false? | Does this print true or false? | true / false | 8 | 4 |
+| Which branch runs? | What does this print? | per card | 8 | 4 |
+| == or .equals()? | How should you compare these? (Follow the convention.) | == / .equals() | 8 | 5 |
+| How many times? | How many times does the loop body run? | per card | 8 | 5 |
+| Does it stop? | Does this loop ever stop? | Stops / Runs forever | 8 | 5 |
+| Problem to tool | Which tool fits this problem? | per card | 10 | 6 |
+| Printing or returning | Does this method print its result or return it? | Prints it / Returns it | 10 | 6 |
+| Parameter or argument? | What is the highlighted name? | Parameter / Argument | 8 | 6 |
+| Return values | You call the highlighted method. Should you store the result in a variable? | Store it / Don't store it | 12 | 7 |
+| Does it change? | After the call, what does main print? | per card | 6 | 7 |
+| Static or not? | How do you call this method from Main? | ClassName.method() / object.method() | 7 | 7 |
+| Does the String change? | After the second line, has word changed? | Changed / Not changed | 8 | 8 |
+| length or length()? | Which goes in the blank? | .length / .length() | 7 | 8 |
+| Works or crashes? | Does the last line work or crash? | Works / Crashes | 7 | 8 |
+| Primitive or object? | Is the type on this line a primitive or an object type? | Primitive / Object (reference) | 9 | 8 |
+| Public or private | Which keyword goes in the blank? (Follow the convention.) | public / private | 8 | 9 |
+| Constructor or method? | Is the highlighted name a constructor or a method? | Constructor / Method | 8 | 9 |
+| Field or local? | Is the highlighted variable a field or a local variable? | Field / Local variable | 8 | 9 |
+| Needs this.? | Does the highlighted line need this.? | Needs this. / Fine as it is | 7 | 10 |
+| Getter or setter? | Is the highlighted method a getter or a setter? | Getter / Setter | 7 | 10 |
+| Compile or crash? | When does this code go wrong? | Won't compile / Crashes when run | 8 | 11 |
+
+The weeks are guesses (see above). The rule each deck teaches is in `TOPICS.md`.
+
+Decks that lean on another topic, so moving them earlier needs care:
+- **Which branch runs?** and **== or .equals()?** use if statements.
+- **How many times?** and **Does it stop?** use while and for loops.
+- **Problem to tool** uses ifs, loops and methods in its answers.
+- **Return values**, **Printing or returning**, **Parameter or argument?**, **Does it change?** and **Static or not?** use methods; **Does it change?** also has two array cards.
+- **Public or private**, **Class name or not**, **Static or not?** and the four class decks (constructor, field or local, needs this, getter or setter) use classes and `new`.
+- **Integer division** and **Needs a cast?** use casts; **Works or crashes?** uses arrays and charAt.
+- **Compile or crash?** draws on types, arrays, Strings, null and parseInt, so it stays last.
 
 Rules the decks use:
 - **Return values:** a non-void method gives a value back, so store it (or it's lost). A void method gives nothing back, so there's nothing to store. Several hand-written cards mix printing and returning on purpose.
@@ -75,27 +110,27 @@ Each body is a `// code goes here` comment, then a return of a random value of t
 
 ## Checking the decks
 
-Run `node check.js` in this folder (needs Node and a JDK). It lints every card against `STYLE.md` and compiles 300 random cards per deck: every correct code must compile, storing a void method's result must fail, and making a method private must fail wherever Main calls it. For problem to tool, printing or returning, and predict the output, the hand-written cards compile too, and every predict card also runs: it must print the right side and not the other. Last run (Dec 20): about 1,100 compiles, 0 errors, 0 warnings, with JDK 23.
+Run `node check.js` in this folder (needs Node and a JDK). It lints every card against `STYLE.md` and compiles 300 random cards per deck: every correct code must compile, storing a void method's result must fail, and making a method private must fail wherever Main calls it. For problem to tool, printing or returning, and predict the output, the hand-written cards compile too, and every predict card also runs: it must print the right side and not the other. Decks in `decks/` say what to check in their own `checks(card)`: code that must compile, code that must not, or code to run and the output (or the crash) it must give. Last run (Dec 22): about 4,500 compiles and 1,560 runs, 0 errors, 0 warnings, with JDK 23.
 
 ## Files
 
 - `index.html`: the page. Its `?v=` tags on the scripts and stylesheet make browsers load fresh copies after an update: change the value whenever any file changes, or GitHub Pages visitors can get old files for up to 10 minutes.
 - `style.css`: the look
-- `decks.js`: the hand-written cards. To add a topic, add a deck with a question, two side labels and cards.
+- `decks.js`: the first six decks and the shared helpers (boxes, notes, markers)
+- `decks/`: one file per newer deck, each with its cards, random cards and checks. Add a new file to `index.html` before `schedule.js`.
 - `highlight.js`: the Java syntax highlighter, and the card markers (`____`, `[[name]]`, `{{changed part}}`)
 - `generator.js`: the word lists and the random card builders. Add words to `WORDS` to get more names.
 - `game.js`: the engine (topic picker, this week's round, rounds, feedback, end-of-round review, keyboard and clicks)
 - `schedule.js`: the semester config (dates, which week each deck belongs to, the round mix), the week math and the saved missed cards
 - `check.js`: the deck checker (lint and compile)
 - `STYLE.md`: the house style for cards and code
-- `TOPICS.md`: 22 more topics, written as a brief for agents that build decks. Each build ends with `node check.js` and a review by the `deck-reviewer` agent (`.claude/agents/deck-reviewer.md`).
+- `TOPICS.md`: the 22 topics behind the newer decks, written as a brief for agents that build decks. Each build ends with `node check.js` and a review by the `deck-reviewer` agent (`.claude/agents/deck-reviewer.md`).
 
 ## Open
 
 - Which week is each deck taught? `DECK_WEEKS` in `schedule.js` is a guess.
 - Should a student be able to see or clear their saved missed cards?
 - Are 8 cards the right round length?
-- Which topics come next? See `TOPICS.md`.
 - Mastery levels per topic: which names, and what earns each level.
 - Is 1.6 seconds the right pause after a right answer?
 - Should random cards also mix in fields (variables) and parameters, or stay with methods only?

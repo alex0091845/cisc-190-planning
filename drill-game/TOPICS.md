@@ -22,6 +22,8 @@ Course order, roughly. Each entry gives the question, the two sides, the rule th
 
 ### Done
 
+All 22 topics below are built (Dec 22), plus these six that came first:
+
 | id | Deck |
 |---|---|
 | `return` | Return values: store the result or not |
@@ -30,6 +32,8 @@ Course order, roughly. Each entry gives the question, the two sides, the rule th
 | `tool` | Problem to tool: if or loop, variable or method |
 | `print-return` | Printing or returning |
 | `predict` | Predict the output (covers parts of topics 3, 7 and 10 below) |
+
+The 22 live in `decks/`, one file each, named by id. Their weeks are in `DECK_WEEKS` in `schedule.js` (guessed).
 
 ### Unit 1: values and types
 

@@ -13,7 +13,9 @@ DECKS.push({
     return card.code + "   {{// " + card.code.match(/^\S+/)[0] + " is " + (card.answer === "left" ? "a primitive" : "an object type") + "}}";
   },
   checks: function (card) {
-    return [{ expect: "pass", main: stripMarks(this.fix(card)) }];
+    var main = stripMarks(this.fix(card));
+    if (main.indexOf("Dog") === -1) return [{ expect: "pass", main: main }];
+    return [{ expect: "pass", files: [{ name: "Dog.java", source: "public class Dog {\n}\n" }, mainSource(main)] }];
   },
   cards: [
     { code: "int count = 5;", answer: "left", why: "int is one of Java's 8 primitives: lowercase, holding a plain value." },
@@ -23,7 +25,8 @@ DECKS.push({
     { code: "double price = 2.5;", answer: "left", why: "double is a primitive." },
     { code: "boolean[] answers = {true, false};", answer: "right", why: "An array is an object, even an array of booleans." },
     { code: "boolean done = false;", answer: "left", why: "boolean is a primitive." },
-    { code: "String[] names = {\"Ana\", \"Ben\"};", answer: "right", why: "An array of Strings is an object." }
+    { code: "String[] names = {\"Ana\", \"Ben\"};", answer: "right", why: "An array of Strings is an object." },
+    { code: "Dog pet = new Dog();", answer: "right", why: "Dog is a class, like String, so it's an object type. The capital D is a clue." }
   ],
   generate: function () {
     var name = noun();

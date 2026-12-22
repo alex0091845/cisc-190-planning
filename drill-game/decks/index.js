@@ -15,7 +15,7 @@ DECKS.push({
   },
   cards: [
     { code: "int[] scores = {90, 85, 77};\nSystem.out.println(scores[scores.length]);", answer: "right",
-      prints: "!ArrayIndexOutOfBoundsException", clue: "scores.length]",
+      prints: "!ArrayIndexOutOfBoundsException", clue: "scores.length",
       fix: "int[] scores = {90, 85, 77};\nSystem.out.println(scores[scores.length {{- 1}}]);",
       why: "There are 3 items at indexes 0, 1, 2. Index 3 doesn't exist." },
     { code: "int[] scores = {90, 85, 77};\nSystem.out.println(scores[0]);", answer: "left", prints: "90", clue: "[0]",
@@ -35,7 +35,7 @@ DECKS.push({
       clue: "{}", fix: "int[] empty = {};\nSystem.out.println(empty{{.length}});",
       why: "An empty array has no index 0 at all. Its length is 0." },
     { code: "int[] nums = {4, 5};\nSystem.out.println(nums[-1]);", answer: "right", prints: "!ArrayIndexOutOfBoundsException",
-      clue: "-1", fix: "int[] nums = {4, 5};\nSystem.out.println(nums[{{0}}]);",
+      clue: "nums[", fix: "int[] nums = {4, 5};\nSystem.out.println(nums[{{0}}]);",
       why: "Indexes start at 0. There's no index -1 in Java." }
   ],
   generate: function () {
@@ -52,7 +52,7 @@ DECKS.push({
       code: top + line,
       answer: works ? "left" : "right",
       prints: works ? String(choice === "first" ? values[0] : values[size - 1]) : "!ArrayIndexOutOfBoundsException",
-      clue: index + "]",
+      clue: name + "[",
       fix: works ? top + line + "   {{// the " + choice + " item}}"
         : top + "System.out.println(" + name + "[{{" + name + ".length - 1}}]);",
       why: works ? "Indexes run from 0 to " + (size - 1) + ", and this one is inside that range."
