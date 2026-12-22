@@ -122,7 +122,7 @@ function generateReturnCard() {
   var stored = resultName(m.verb, m.noun, obj);
   var fixedCall = m.type === "void"
     ? callLine.replace("// the call", "{{// void: nothing to store}}")
-    : callLine.replace(/^(\s*)/, "$1{{" + m.type + " " + stored + " = }}");
+    : callLine.replace("   // the call", "").replace(/^(\s*)/, "$1{{" + m.type + " " + stored + " = }}");
   var fix = top.concat(callLines.slice(0, -1), [fixedCall, "    }", "}"]).join("\n");
   var why = m.type === "void"
     ? "It's void, so nothing comes back. " + m.access + (m.isStatic ? " and static don't" : " doesn't") + " change that; only the return type does."

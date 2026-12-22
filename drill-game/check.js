@@ -261,23 +261,32 @@ DECKS.forEach(function (deck) {
 });
 
 // Which packages had compile errors?
+// javac stops after syntax errors without checking types in the other files,
+// so packages that failed are set aside and the rest compiled again, until
+// a run finds no new errors.
 function compileErrors(folder) {
   var dir = path.join(root, folder);
   if (!fs.existsSync(dir)) return {};
-  var files = [];
-  fs.readdirSync(dir).forEach(function (pkg) {
-    fs.readdirSync(path.join(dir, pkg)).forEach(function (f) { files.push(path.join(dir, pkg, f)); });
-  });
-  var argFile = path.join(root, folder + "-files.txt");
-  fs.writeFileSync(argFile, files.map(function (f) { return '"' + f.replace(/\\/g, "/") + '"'; }).join("\n"));
-  var out = childProcess.spawnSync("javac", ["-Xmaxerrs", "100000", "-d", path.join(root, "out-" + folder), "@" + argFile],
-    { encoding: "utf8" });
-  if (out.error) { console.error("Could not run javac: " + out.error.message); process.exit(2); }
   var failed = {};
-  (out.stderr + out.stdout).split("\n").forEach(function (line) {
-    var m = line.match(/[\\/](c\d+)[\\/]\w+\.java:\d+: error: (.*)/);
-    if (m && !failed[m[1]]) failed[m[1]] = m[2];
-  });
+  var pkgs = fs.readdirSync(dir);
+  for (var round = 0; round < 10 && pkgs.length > 0; round++) {
+    var files = [];
+    pkgs.forEach(function (pkg) {
+      fs.readdirSync(path.join(dir, pkg)).forEach(function (f) { files.push(path.join(dir, pkg, f)); });
+    });
+    var argFile = path.join(root, folder + "-files-" + round + ".txt");
+    fs.writeFileSync(argFile, files.map(function (f) { return '"' + f.replace(/\\/g, "/") + '"'; }).join("\n"));
+    var out = childProcess.spawnSync("javac", ["-Xmaxerrs", "100000", "-d", path.join(root, "out-" + folder), "@" + argFile],
+      { encoding: "utf8" });
+    if (out.error) { console.error("Could not run javac: " + out.error.message); process.exit(2); }
+    var found = 0;
+    (out.stderr + out.stdout).split("\n").forEach(function (line) {
+      var m = line.match(/[\\/](c\d+)[\\/]\w+\.java:\d+: error: (.*)/);
+      if (m && !failed[m[1]]) { failed[m[1]] = m[2]; found++; }
+    });
+    if (found === 0) break;
+    pkgs = pkgs.filter(function (pkg) { return !failed[pkg]; });
+  }
   return failed;
 }
 
