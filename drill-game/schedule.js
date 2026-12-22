@@ -14,9 +14,12 @@ var SEMESTER = {
 
 // The teaching week when each deck's topic comes up. GUESSED: change freely.
 var DECK_WEEKS = {
-  names: 2,     // class names vs variable and method names
-  return: 5,    // return values (methods unit)
-  access: 9     // public or private (classes unit)
+  names: 2,               // class names vs variable and method names
+  predict: 3,             // predict the output (values, types, + and /)
+  "print-return": 4,      // printing or returning (first methods)
+  return: 5,              // return values (methods unit)
+  tool: 6,                // problem to tool (if or loop, variable or method)
+  access: 9               // public or private (classes unit)
 };
 
 // How a "this week" round of ROUND_SIZE cards is made up.

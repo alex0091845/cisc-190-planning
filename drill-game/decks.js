@@ -18,6 +18,13 @@
 // draws a box (<< >>) around that spot in the correct code.
 // generator.js adds random cards to the decks too.
 
+// Box the card's clue (card.clue) where it first appears in the code.
+function boxClue(card, code) {
+  var at = code.indexOf(card.clue);
+  if (at === -1) return code;
+  return code.slice(0, at) + "<<" + card.clue + ">>" + code.slice(at + card.clue.length);
+}
+
 var DECKS = [
   {
     id: "return",
@@ -380,5 +387,314 @@ counter.reset();`,
       return code.replace(/\[\[\w+\]\]/, "<<$&>>");
     },
     cards: []   // all random, from generator.js
+  },
+  {
+    id: "tool",
+    name: "Problem to tool",
+    question: "Which tool fits this problem?",
+    sidesPerCard: true,   // if or loop, or variable or method
+    lookAt: "The hint words. Repeating (times, every, until) means a loop; only when means an if. A value to remember is a variable; steps to reuse are a method.",
+    look: boxClue,
+    // Each card: the problem as a comment (code), the clue words to box,
+    // the fix (a short solution, {{ }} around the tool), and for checking only,
+    // setup (variables the solution needs) and checkAs ("class" for a method).
+    cards: [
+      {
+        code: `// Print "Hi" 5 times.`,
+        left: "if", right: "loop", answer: "right", clue: "5 times",
+        fix: `// Print "Hi" 5 times.
+{{for}} (int i = 0; i < 5; i++) {
+    System.out.println("Hi");
+}`,
+        why: "Doing the same thing 5 times is repeating, and a loop repeats."
+      },
+      {
+        code: `// Print "Too hot" only when temp is over 90.`,
+        left: "if", right: "loop", answer: "left", clue: "only when", setup: "int temp = 95;",
+        fix: `// Print "Too hot" only when temp is over 90.
+{{if}} (temp > 90) {
+    System.out.println("Too hot");
+}`,
+        why: "It happens once, and only when something is true. That's an if."
+      },
+      {
+        code: `// Add up every number from 1 to 100.`,
+        left: "if", right: "loop", answer: "right", clue: "every number",
+        fix: `// Add up every number from 1 to 100.
+int total = 0;
+{{for}} (int i = 1; i <= 100; i++) {
+    total = total + i;
+}`,
+        why: "Every number from 1 to 100 means doing the same step 100 times. A loop does that."
+      },
+      {
+        code: `// Print "Even" when n is even.`,
+        left: "if", right: "loop", answer: "left", clue: "when n is even", setup: "int n = 4;",
+        fix: `// Print "Even" when n is even.
+{{if}} (n % 2 == 0) {
+    System.out.println("Even");
+}`,
+        why: "It checks once and prints only when the number is even. That's an if."
+      },
+      {
+        code: `// Roll a die until you get a 6.`,
+        left: "if", right: "loop", answer: "right", clue: "until you get a 6",
+        fix: `// Roll a die until you get a 6.
+int roll = 0;
+{{while}} (roll != 6) {
+    roll = (int) (Math.random() * 6) + 1;
+}`,
+        why: "Until means keep going again and again. A loop repeats until the test is false."
+      },
+      {
+        code: `// Give a 10% discount, but only if the total is over 50.`,
+        left: "if", right: "loop", answer: "left", clue: "only if", setup: "double total = 60.0;",
+        fix: `// Give a 10% discount, but only if the total is over 50.
+{{if}} (total > 50) {
+    total = total * 0.9;
+}`,
+        why: "The discount happens once, and only when the total is big enough. That's an if."
+      },
+      {
+        code: `// Remember the player's score so it can change later.`,
+        left: "variable", right: "method", answer: "left", clue: "Remember",
+        fix: `// Remember the player's score so it can change later.
+{{int score = 0;}}`,
+        why: "Remembering a value is what a variable is for."
+      },
+      {
+        code: `// Greet a person by name from many places in your program.`,
+        left: "variable", right: "method", answer: "right", clue: "from many places",
+        checkAs: "class",
+        fix: `// Greet a person by name from many places in your program.
+{{public static void greet(String name)}} {
+    System.out.println("Hi, " + name);
+}`,
+        why: "Steps you want to run from many places belong in a method you can call."
+      },
+      {
+        code: `// Store the user's name to show it later.`,
+        left: "variable", right: "method", answer: "left", clue: "Store",
+        fix: `// Store the user's name to show it later.
+{{String userName = "Ana";}}`,
+        why: "Storing a value to use later is a variable's job."
+      },
+      {
+        code: `// Work out a rectangle's area anywhere you need it.`,
+        left: "variable", right: "method", answer: "right", clue: "anywhere you need it",
+        checkAs: "class",
+        fix: `// Work out a rectangle's area anywhere you need it.
+{{public static double area(double width, double height)}} {
+    return width * height;
+}`,
+        why: "Working something out again wherever you need it means reusable steps: a method."
+      }
+    ]
+  },
+
+  {
+    id: "print-return",
+    name: "Printing or returning",
+    question: "Does this method print its result or return it?",
+    left: "Prints it",
+    right: "Returns it",
+    lookAt: "The line that ends the job. System.out.println shows the result on screen. return gives it back to the caller, who can store it.",
+    // Note the first println or return line.
+    fix: function (card) {
+      var key = card.answer === "left" ? "System.out.println" : "return ";
+      var note = card.answer === "left" ? "{{// only shows it}}" : "{{// gives it back}}";
+      var lines = card.code.split("\n");
+      var at = lines.findIndex(function (l) { return l.indexOf(key) !== -1; });
+      lines[at] = lines[at] + "   " + note;
+      return lines.join("\n");
+    },
+    // Box every println, or every return.
+    look: function (card, code) {
+      var key = card.answer === "left" ? /System\.out\.println/g : /\breturn\b/g;
+      return code.split("\n").map(function (line) {
+        var parts = line.split(/(\{\{.*?\}\})/);
+        return parts.map(function (p) { return /^\{\{/.test(p) ? p : p.replace(key, "<<$&>>"); }).join("");
+      }).join("\n");
+    },
+    cards: [
+      {
+        code: `public static void showSum(int a, int b) {
+    System.out.println(a + b);
+}`,
+        answer: "left",
+        why: "It shows the sum with println. It's void, so the caller gets nothing back."
+      },
+      {
+        code: `public static int sum(int a, int b) {
+    return a + b;
+}`,
+        answer: "right",
+        why: "It returns the sum to the caller. Nothing shows on screen unless the caller prints it."
+      },
+      {
+        code: `public static String greeting(String name) {
+    return "Hi, " + name;
+}`,
+        answer: "right",
+        why: "It builds the text and returns it. Nothing shows on screen until the caller prints it."
+      },
+      {
+        code: `public static void greet(String name) {
+    System.out.println("Hi, " + name);
+}`,
+        answer: "left",
+        why: "It prints the greeting. It's void, so there's nothing for the caller to keep."
+      },
+      {
+        code: `public static boolean isAdult(int age) {
+    return age >= 18;
+}`,
+        answer: "right",
+        why: "It returns true or false, so the caller can use it, like in an if."
+      },
+      {
+        code: `public static void showArea(double width, double height) {
+    double area = width * height;
+    System.out.println(area);
+}`,
+        answer: "left",
+        why: "It works out the area in a variable, but then only prints it. The caller gets nothing back."
+      },
+      {
+        code: `public static double area(double width, double height) {
+    double result = width * height;
+    return result;
+}`,
+        answer: "right",
+        why: "It works out the area and returns it, so the caller can store it."
+      },
+      {
+        code: `public static void report(int score) {
+    if (score >= 90) {
+        System.out.println("Great job");
+    } else {
+        System.out.println("Keep going");
+    }
+}`,
+        answer: "left",
+        why: "Both branches print. It's void, so nothing comes back to the caller."
+      },
+      {
+        code: `public static String grade(int score) {
+    if (score >= 90) {
+        return "A";
+    }
+    return "B";
+}`,
+        answer: "right",
+        why: "Every path ends in return, so the caller gets the grade back."
+      },
+      {
+        code: `public static void countTo(int n) {
+    for (int i = 1; i <= n; i++) {
+        System.out.println(i);
+    }
+}`,
+        answer: "left",
+        why: "It prints each number. It's void, so the caller gets nothing back."
+      }
+    ]
+  },
+
+  {
+    id: "predict",
+    name: "Predict the output",
+    question: "What does this code print?",
+    sidesPerCard: true,   // two possible outputs
+    lookAt: "The expression being printed. int / int drops the decimal, and + with text joins instead of adding.",
+    look: boxClue,
+    // The fix notes the output on the last line.
+    fix: function (card) {
+      var lines = card.code.split("\n");
+      var last = lines.length - 1;
+      lines[last] = lines[last] + "   {{// prints " + card[card.answer] + "}}";
+      return lines.join("\n");
+    },
+    cards: [
+      {
+        code: `System.out.println(7 / 2);`,
+        left: "3", right: "3.5", answer: "left", clue: "7 / 2",
+        why: "7 and 2 are both ints, so Java drops the decimal part: 3."
+      },
+      {
+        code: `System.out.println(7 / 2.0);`,
+        left: "3", right: "3.5", answer: "right", clue: "7 / 2.0",
+        why: "2.0 is a double, so the answer keeps its decimal: 3.5."
+      },
+      {
+        code: `System.out.println("1" + 2 + 3);`,
+        left: "123", right: "6", answer: "left", clue: "\"1\" + 2 + 3",
+        why: "It starts with text, so each + joins: \"1\" then 2 then 3."
+      },
+      {
+        code: `System.out.println(1 + 2 + "3");`,
+        left: "123", right: "33", answer: "right", clue: "1 + 2 + \"3\"",
+        why: "Java goes left to right: 1 + 2 is 3, then joining \"3\" gives 33."
+      },
+      {
+        code: `int count = 5;
+count++;
+System.out.println(count);`,
+        left: "5", right: "6", answer: "right", clue: "count++",
+        why: "count++ adds 1 to count before the print line runs."
+      },
+      {
+        code: `String word = "hi";
+word.toUpperCase();
+System.out.println(word);`,
+        left: "hi", right: "HI", answer: "left", clue: "word.toUpperCase();",
+        why: "toUpperCase gives back a new String, but nothing stores it. word is still hi."
+      },
+      {
+        code: `System.out.println(10 % 3);`,
+        left: "1", right: "3", answer: "left", clue: "10 % 3",
+        why: "% gives the remainder. 10 divided by 3 is 3, with 1 left over."
+      },
+      {
+        code: `double half = 5 / 2;
+System.out.println(half);`,
+        left: "2.0", right: "2.5", answer: "left", clue: "5 / 2",
+        why: "5 / 2 is int division, so it's 2 before it goes into the double. Then it prints 2.0."
+      },
+      {
+        code: `int total = 0;
+for (int i = 1; i <= 3; i++) {
+    total = total + i;
+}
+System.out.println(total);`,
+        left: "3", right: "6", answer: "right", clue: "i <= 3",
+        why: "The loop adds 1, 2 and 3, so total is 6."
+      },
+      {
+        code: `int score = 85;
+if (score >= 70) {
+    System.out.println("C");
+} else if (score >= 80) {
+    System.out.println("B");
+}`,
+        left: "C", right: "B", answer: "left", clue: "score >= 70",
+        why: "Only the first true test runs. 85 >= 70 is true, so it prints C and skips the rest."
+      },
+      {
+        code: `String name = "Ana";
+System.out.println("name");`,
+        left: "name", right: "Ana", answer: "left", clue: "\"name\"",
+        why: "The quotes make it text, so it prints the word name, not the variable."
+      },
+      {
+        code: `int first = 3;
+int second = first;
+first = 10;
+System.out.println(second);`,
+        left: "3", right: "10", answer: "left", clue: "int second = first;",
+        why: "second got a copy of 3. Changing first later doesn't change second."
+      }
+    ]
   }
+
 ];

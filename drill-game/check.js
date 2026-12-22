@@ -4,7 +4,10 @@
 //    that a script can test (card fields, line length, indentation, naming).
 // 2. Compile: random cards, 300 per deck. The correct code must compile, and the
 //    wrong answers that should fail (storing a void result, a private member that
-//    Main uses) must fail. Hand-written cards are snippets, so a reviewer checks those.
+//    Main uses) must fail. For the problem-to-tool, printing-or-returning and
+//    predict decks, hand-written cards compile too, and predict cards also run:
+//    the printed output must match the right side and not the other.
+//    Other hand-written cards are snippets, so a reviewer checks those.
 //
 // Prints each problem and exits with 1 if there are any errors.
 
@@ -93,12 +96,30 @@ function lintCard(deck, card, label) {
   });
 }
 
+// Decks with sidesPerCard give every card its own left and right.
+function lintSides(deck, card, label) {
+  if (!deck.sidesPerCard) return;
+  if (!card.left || !card.right) errors.push(label + ": no left or right (this deck's sides change per card)");
+  else if (card.left === card.right) errors.push(label + ": both sides say " + card.left);
+}
+
+// A deck with look() must box something on every card.
+function lintLook(deck, card, label) {
+  if (!deck.look) return;
+  var fix = fixedCode(deck, card);
+  if (fix && deck.look(card, fix).indexOf("<<") === -1) errors.push(label + ": look() boxes nothing");
+}
+
 DECKS.forEach(function (deck) {
-  ["id", "name", "question", "left", "right"].forEach(function (field) {
+  var needed = deck.sidesPerCard ? ["id", "name", "question"] : ["id", "name", "question", "left", "right"];
+  needed.forEach(function (field) {
     if (!deck[field]) errors.push("deck " + (deck.id || "?") + ": no " + field);
   });
   deck.cards.forEach(function (card, i) {
-    lintCard(deck, card, deck.id + " card " + (i + 1));
+    var label = deck.id + " card " + (i + 1);
+    lintCard(deck, card, label);
+    lintSides(deck, card, label);
+    lintLook(deck, card, label);
   });
 });
 
@@ -117,6 +138,40 @@ function addCheck(label, expect, files, deck, card) {
   });
   checks.push({ pkg: pkg, label: label, expect: expect, deck: deck, card: card });
 }
+
+function indent(text, spaces) {
+  var pad = new Array(spaces + 1).join(" ");
+  return text.split("\n").map(function (l) { return pad + l; }).join("\n");
+}
+
+function classFile(members) {
+  return { name: "Main.java",
+    source: "public class Main {\n" + indent(members, 4) +
+      "\n\n    public static void main(String[] args) {\n    }\n}\n" };
+}
+
+var runs = [];   // predict cards to run: { label, code, expect, other }
+
+// Problem-to-tool, printing-or-returning and predict cards, hand-written or random.
+function checkSnippetCard(deck, card, label) {
+  var fix = plainJava(fixedCode(deck, card) || "");
+  if (deck.id === "tool") {
+    if (card.checkAs === "class") addCheck(label, "pass", [classFile(fix)], deck, card);
+    else addCheck(label, "pass", [mainFile((card.setup ? card.setup + "\n" : "") + fix)], deck, card);
+  } else if (deck.id === "print-return") {
+    addCheck(label, "pass", [classFile(fix)], deck, card);
+  } else if (deck.id === "predict") {
+    addCheck(label, "pass", [mainFile(fix)], deck, card);
+    var other = card.answer === "left" ? "right" : "left";
+    runs.push({ label: label, code: card.code, expect: card[card.answer], other: card[other] });
+  }
+}
+
+var SNIPPET_DECKS = ["tool", "print-return", "predict"];
+DECKS.forEach(function (deck) {
+  if (SNIPPET_DECKS.indexOf(deck.id) === -1) return;
+  deck.cards.forEach(function (card, i) { checkSnippetCard(deck, card, deck.id + " card " + (i + 1)); });
+});
 
 function mainFile(body) {
   var indented = body.split("\n").map(function (l) { return "        " + l; }).join("\n");
@@ -152,6 +207,10 @@ DECKS.forEach(function (deck) {
       }
     } else if (deck.id === "names") {
       addCheck(label, "pass", card.check.files.concat([mainFile(card.check.mainBody)]), deck, card);
+    } else if (SNIPPET_DECKS.indexOf(deck.id) !== -1) {
+      lintSides(deck, card, label);
+      lintLook(deck, card, label);
+      checkSnippetCard(deck, card, label);
     } else {
       warnings.push(deck.id + ": random cards are not compiled yet; add a case to check.js");
       break;
@@ -190,11 +249,40 @@ checks.forEach(function (ch) {
     errors.push(ch.label + ": should not compile, but does\n" + ch.card.code);
   }
 });
+
+// Run every predict card in one program: each snippet is its own method.
+function runPredictCards() {
+  if (runs.length === 0) return;
+  var dir = path.join(root, "run");
+  fs.mkdirSync(dir, { recursive: true });
+  var methods = runs.map(function (r, i) {
+    return "    static void card" + i + "() {\n" + indent(r.code, 8) + "\n    }";
+  });
+  var calls = runs.map(function (r, i) {
+    return '        System.out.println("@@@' + i + '");\n        card' + i + "();";
+  });
+  var source = "public class Runner {\n" + methods.join("\n") +
+    "\n    public static void main(String[] args) {\n" + calls.join("\n") + "\n    }\n}\n";
+  fs.writeFileSync(path.join(dir, "Runner.java"), source);
+  var built = childProcess.spawnSync("javac", ["-d", dir, path.join(dir, "Runner.java")], { encoding: "utf8" });
+  if (built.status !== 0) { errors.push("predict cards: the run program does not compile\n" + built.stderr); return; }
+  var ran = childProcess.spawnSync("java", ["-cp", dir, "Runner"], { encoding: "utf8" });
+  var outputs = ran.stdout.split(/^@@@\d+\r?\n/m).slice(1);
+  runs.forEach(function (r, i) {
+    var got = (outputs[i] || "").trim();
+    if (got !== String(r.expect)) errors.push(r.label + ": prints " + JSON.stringify(got) + ", but the answer says " + JSON.stringify(r.expect) + "\n" + r.code);
+    if (got === String(r.other)) errors.push(r.label + ": the wrong side is also right\n" + r.code);
+  });
+  checks.push.apply(checks, runs.map(function () { return {}; }));
+}
+runPredictCards();
+
 fs.rmSync(root, { recursive: true, force: true });
 
 // ---------- Report ----------
 
 warnings.forEach(function (w) { console.log("warning  " + w); });
 errors.forEach(function (e) { console.log("ERROR    " + e); });
-console.log("\n" + checks.length + " compiles checked, " + errors.length + " errors, " + warnings.length + " warnings.");
+console.log("\n" + (checks.length - runs.length) + " compiles and " + runs.length + " runs checked, " +
+  errors.length + " errors, " + warnings.length + " warnings.");
 process.exit(errors.length ? 1 : 0);

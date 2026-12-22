@@ -24,7 +24,7 @@ The missed list lives in the browser's local storage, so it stays on that comput
 ### Semester config (top of `schedule.js`)
 
 - **Dates:** SDCCD's Spring 2027 primary session, Monday Feb 1 to May 29, 16 teaching weeks, with spring break (Mar 29 to Apr 2) skipped. During the break, the game stays on week 8.
-- **Which week each deck belongs to: a guess.** Nothing in this repo says yet when each topic is taught, so `DECK_WEEKS` has class names in week 2, return values in week 5, and public or private in week 9. Change those numbers to match the course.
+- **Which week each deck belongs to: a guess.** Nothing in this repo says yet when each topic is taught, so `DECK_WEEKS` has class names in week 2, predict the output in week 3, printing or returning in week 4, return values in week 5, problem to tool in week 6, and public or private in week 9. Change those numbers to match the course.
 - **The mix:** `WEEK_MIX` sets how many review and missed cards a round gets, and how many weeks back counts as review.
 
 ## How a round works
@@ -45,11 +45,19 @@ There are no points and no timer. The code is syntax highlighted (`highlight.js`
 | Return values | You call square(5). Should you store the result in a variable? (names each card's call, and the calling line is highlighted in blue) | Store it / Don't store it | 12 hand-written + random |
 | Public or private | Which keyword goes in the blank? (Follow the convention.) | public / private | 8 hand-written + random |
 | Class name or not | What is the highlighted name? | Class name / Variable or method name | all random |
+| Problem to tool | Which tool fits this problem? | per card: if / loop, or variable / method | 10 hand-written + random |
+| Printing or returning | Does this method print its result or return it? | Prints it / Returns it | 10 hand-written + random |
+| Predict the output | What does this code print? | per card: the right output and the classic wrong one | 12 hand-written + random |
 
 Rules the decks use:
 - **Return values:** a non-void method gives a value back, so store it (or it's lost). A void method gives nothing back, so there's nothing to store. Several hand-written cards mix printing and returning on purpose.
 - **Public or private:** the deck teaches the convention (Alex's decision, Dec 20). public if another class (Main) uses it, private if only its own class does. public would also compile in that second case, but it counts as wrong, and the reason after a miss says so. Fields are always private (Alex's decision, Dec 20): no card has Main use a field directly, so `public` is only ever the answer for methods and constructors.
 - **Class name or not:** classes start with a capital letter (including Java's own, like String, Math and System); variables and methods start with a small one. The reasons also point to where the name sits, like before a variable name, after `new`, or before `( )`.
+
+Rules the newer decks use:
+- **Problem to tool:** the problem is a comment, and its hint words decide: repeating (times, every, until) means a loop, only when means an if, a value to remember is a variable, steps to reuse are a method. The box goes on the hint words, and the correct code is a short solution.
+- **Printing or returning:** each method either prints its result (void) or returns it, never both. The box goes on every println or return. Random method names leave out print and show, so the name doesn't give the answer away.
+- **Predict the output:** int division, %, joining text with +, ++, an unstored String method, copying a variable, and an if/else chain. The box goes on the expression to look at.
 
 ## Random cards (Mad Libs style)
 
@@ -67,7 +75,7 @@ Each body is a `// code goes here` comment, then a return of a random value of t
 
 ## Checking the decks
 
-Run `node check.js` in this folder (needs Node and a JDK). It lints every card against `STYLE.md` and compiles 300 random cards per deck: every correct code must compile, storing a void method's result must fail, and making a method private must fail wherever Main calls it. Last run (Dec 20): about 1,100 compiles, 0 errors, 0 warnings, with JDK 23.
+Run `node check.js` in this folder (needs Node and a JDK). It lints every card against `STYLE.md` and compiles 300 random cards per deck: every correct code must compile, storing a void method's result must fail, and making a method private must fail wherever Main calls it. For problem to tool, printing or returning, and predict the output, the hand-written cards compile too, and every predict card also runs: it must print the right side and not the other. Last run (Dec 20): about 1,100 compiles, 0 errors, 0 warnings, with JDK 23.
 
 ## Files
 

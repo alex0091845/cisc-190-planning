@@ -27,6 +27,9 @@ Course order, roughly. Each entry gives the question, the two sides, the rule th
 | `return` | Return values: store the result or not |
 | `access` | Public or private (the convention) |
 | `names` | Class name, or variable or method name |
+| `tool` | Problem to tool: if or loop, variable or method |
+| `print-return` | Printing or returning |
+| `predict` | Predict the output (covers parts of topics 3, 7 and 10 below) |
 
 ### Unit 1: values and types
 

@@ -20,6 +20,12 @@ function span(cls, text) {
   return '<span class="' + cls + '">' + escapeHtml(text) + "</span>";
 }
 
+// A comment, with any <<box>> inside it kept.
+function commentHtml(text) {
+  return '<span class="comment">' +
+    escapeHtml(text).replace(/&lt;&lt;(.*?)&gt;&gt;/g, '<span class="look">$1</span>') + "</span>";
+}
+
 // One line of Java without {{ }} in it.
 function highlightPlain(line) {
   var token = /(<<(?:(?!>>)[\s\S])*>>)|(\[\[\w+\]\])|(____)|(\/\/.*$)|("(?:\\.|[^"\\])*")|('(?:\\.|[^'\\])*')|(\b\d+(?:\.\d+)?[fFdDlL]?\b)|([A-Za-z_$][\w$]*)|([\s\S])/g;
@@ -29,7 +35,7 @@ function highlightPlain(line) {
     if (m[1]) html += '<span class="look">' + highlightPlain(m[1].slice(2, -2)) + "</span>";
     else if (m[2]) html += span("hl", m[2].slice(2, -2));
     else if (m[3]) html += span("blank", m[3]);
-    else if (m[4]) html += span("comment", m[4]);
+    else if (m[4]) html += commentHtml(m[4]);
     else if (m[5] || m[6]) html += span("str", m[0]);
     else if (m[7]) html += span("num", m[7]);
     else if (m[8]) {
