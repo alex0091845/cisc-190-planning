@@ -46,13 +46,15 @@ function highlightPlain(line) {
 }
 
 // A whole snippet: {{ }} parts get the "fix" style, the rest is highlighted as Java.
-function highlightJava(code) {
-  return code.split("\n").map(function (line) {
-    return line.split(/(\{\{.*?\}\})/).map(function (part) {
+// markLine, if given, is the number of a line to highlight as a whole (from 0).
+function highlightJava(code, markLine) {
+  return code.split("\n").map(function (line, i) {
+    var html = line.split(/(\{\{.*?\}\})/).map(function (part) {
       if (/^\{\{.*\}\}$/.test(part)) {
         return '<span class="fix">' + highlightPlain(part.slice(2, -2)) + "</span>";
       }
       return highlightPlain(part);
     }).join("");
+    return i === markLine ? '<span class="call-line">' + html + "</span>" : html;
   }).join("\n");
 }

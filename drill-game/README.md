@@ -42,7 +42,7 @@ There are no points and no timer. The code is syntax highlighted (`highlight.js`
 
 | Deck | Question | Sides | Cards |
 |---|---|---|---|
-| Return values | You call this method. Should you store the result in a variable? | Store it / Don't store it | 12 hand-written + random |
+| Return values | You call square(5). Should you store the result in a variable? (names each card's call, and the calling line is highlighted in blue) | Store it / Don't store it | 12 hand-written + random |
 | Public or private | Which keyword goes in the blank? (Follow the convention.) | public / private | 8 hand-written + random |
 | Class name or not | What is the highlighted name? | Class name / Variable or method name | all random |
 

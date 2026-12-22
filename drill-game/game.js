@@ -196,6 +196,16 @@ function lookedCode(item) {
   return item.deck.look ? item.deck.look(item.card, code) : code;
 }
 
+// The card's own question if its deck words one, else the deck's.
+function questionFor(item) {
+  return item.deck.questionFor ? item.deck.questionFor(item.card) : item.deck.question;
+}
+
+// The line to highlight in the card's code, if its deck marks one.
+function markedLine(item) {
+  return item.deck.callLine ? item.deck.callLine(item.card) : -1;
+}
+
 // A side's label: the card's own (card.left / card.right) or the deck's.
 function sideLabel(item, side) {
   return item.card[side] || item.deck[side];
@@ -213,8 +223,8 @@ function showCard() {
   var item = round[index];
   $("progress").textContent = "Card " + (index + 1) + " of " + round.length;
   $("deck-name").textContent = item.deck.name + (item.tag ? " \u00b7 " + item.tag : "");
-  $("question").textContent = item.deck.question;
-  $("code").innerHTML = highlightJava(item.card.code);
+  $("question").textContent = questionFor(item);
+  $("code").innerHTML = highlightJava(item.card.code, markedLine(item));
   $("code-tag").hidden = true;
   $("left").querySelector(".label").textContent = sideLabel(item, "left");
   $("right").querySelector(".label").textContent = sideLabel(item, "right");
@@ -241,7 +251,7 @@ function choose(side) {
   if (!right) $(item.card.answer).classList.add("answer");
 
   // The card turns into the correct code, right or wrong.
-  $("code").innerHTML = highlightJava(lookedCode(item));
+  $("code").innerHTML = highlightJava(lookedCode(item), markedLine(item));
   $("code-tag").hidden = false;
 
   $("verdict").textContent = right ? "Right!" : "Not quite. The answer is " + sideLabel(item, item.card.answer) + ".";
@@ -305,8 +315,8 @@ function finishRound() {
         '<span class="title">Card ' + (i + 1) + " &middot; " + escapeHtml(r.item.deck.name) + "</span>" +
         '<span class="pick">You picked ' + escapeHtml(sideLabel(r.item, r.pick)) + "</span>" +
       "</summary>" +
-      '<p class="q">' + escapeHtml(r.item.deck.question) + "</p>" +
-      "<pre>" + highlightJava(lookedCode(r.item)) + "</pre>" +
+      '<p class="q">' + escapeHtml(questionFor(r.item)) + "</p>" +
+      "<pre>" + highlightJava(lookedCode(r.item), markedLine(r.item)) + "</pre>" +
       "<p>Answer: <strong>" + escapeHtml(sideLabel(r.item, r.item.card.answer)) + "</strong>. " +
         escapeHtml(r.item.card.why) + "</p>";
     li.appendChild(details);

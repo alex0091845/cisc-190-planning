@@ -11,6 +11,8 @@
 //   fix     optional: the correct code, with {{ }} around the part that changed.
 //           Without one, the deck's fix() builds it.
 // A deck's question, left and right labels apply to all of its cards.
+// A deck can also have callLine(card), the line to highlight, and
+// questionFor(card), a question that names something in the card.
 // A deck's lookAt says where to look to answer cards like these. It shows on the
 // preview page before a round and under every answer, and the deck's look()
 // draws a box (<< >>) around that spot in the correct code.
@@ -20,9 +22,20 @@ var DECKS = [
   {
     id: "return",
     name: "Return values",
-    question: "You call this method. Should you store the result in a variable?",
+    question: "You call the highlighted method. Should you store the result in a variable?",
     left: "Store it",
     right: "Don't store it",
+    // The calling line: the one marked "// the call", or else the last line.
+    callLine: function (card) {
+      var lines = card.code.split("\n");
+      var marked = lines.findIndex(function (l) { return l.indexOf("// the call") !== -1; });
+      return marked !== -1 ? marked : lines.length - 1;
+    },
+    // Each card's question names the call, like "You call square(5)."
+    questionFor: function (card) {
+      var call = card.code.split("\n")[this.callLine(card)].replace(/;.*$/, "").trim();
+      return "You call " + call + ". Should you store the result in a variable?";
+    },
     lookAt: "The return type in the method header. void means nothing comes back to store.",
     // Box the return type in the first method header that isn't main.
     look: function (card, code) {

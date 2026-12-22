@@ -21,7 +21,7 @@ Students read this Java in their first semester, often in the first weeks. Every
 
 ## Card text
 
-- **question:** one short line a student can answer at a glance. Same wording for every card in a deck.
+- **question:** one short line a student can answer at a glance. Same wording for every card in a deck, except where the deck's `questionFor` names something in the card (the return-values deck names the call, like "You call square(5).").
 - **Side labels:** 1 to 3 words each (`Store it`, `public`, `Class name`). Both sides have the same shape.
 - **why:** one or two short sentences, at most 160 characters, ending in a full stop **[checked]**. It names the clue in the code ("Main calls bark()") and then the rule ("so it has to be public"). Written to a student, in plain words: "gives back" before "returns" the first time, no "simply" or "obviously". It reads well whether the student got it right or wrong.
 - **fix:** the card's code made correct, with `{{ }}` around exactly what changed **[checked]**. When the answer is "leave it as it is", add a short `{{// comment}}` saying why (`{{// void: nothing to store}}`).

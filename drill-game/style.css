@@ -84,6 +84,9 @@ pre .fix {
   80% { transform: translateX(5px); }
 }
 
+/* The calling line on return-value cards */
+pre .call-line { background: rgba(130, 170, 255, 0.18); box-shadow: -16px 0 0 rgba(130, 170, 255, 0.18), 16px 0 0 rgba(130, 170, 255, 0.18); border-left: 3px solid #82aaff; padding-left: 4px; }
+
 /* The box around where to look next time (after an answer) */
 pre .look { outline: 2px solid #ffd54a; outline-offset: 2px; border-radius: 3px; }
 #look-tip { margin: 0 0 12px; font-size: 0.95rem; color: #555; }
