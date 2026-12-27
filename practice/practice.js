@@ -216,10 +216,12 @@ RENDER.drills = function (box, t) {
     area.appendChild(el("p", { "class": "drill-q", text: d.question }));
     var code = codeBlock(d.code); area.appendChild(code);
     var isCode = d.sides.some(function (s) { return /[;(.]/.test(s) && s.length > 6; });
+    // Sides come in a random order each time, so the right answer isn't always on the same side.
+    var order = Math.random() < 0.5 ? [0, 1] : [1, 0];
     var sides = el("div", { "class": "sides" });
-    var buttons = d.sides.map(function (label, k) {
+    var buttons = order.map(function (sideIndex, k) {
       var b = el("button", { "class": "side " + (k === 0 ? "left" : "right") + (isCode ? " code-side" : "") }, [
-        el("span", { text: label }), el("span", { "class": "key", html: k === 0 ? "&larr;" : "&rarr;" })
+        el("span", { text: d.sides[sideIndex] }), el("span", { "class": "key", html: k === 0 ? "&larr;" : "&rarr;" })
       ]);
       b.onclick = function () { pick(k); };
       sides.appendChild(b);
@@ -230,10 +232,10 @@ RENDER.drills = function (box, t) {
     function pick(k) {
       if (answered) return;
       answered = true;
-      var right = k === d.answer;
+      var right = order[k] === d.answer;
       buttons.forEach(function (b) { b.disabled = true; });
       buttons[k].classList.add(right ? "correct" : "wrong");
-      if (!right) { buttons[d.answer].classList.add("answer"); missed.push(d); }
+      if (!right) { buttons[order.indexOf(d.answer)].classList.add("answer"); missed.push(d); }
       var fb = el("div", { "class": "feedback " + (right ? "right" : "wrong") }, [
         el("p", { "class": right ? "verdict-right" : "verdict-wrong", text: right ? "Right." : "Not this time. The answer is " + d.sides[d.answer] + "." }),
         el("p", { text: d.why })
@@ -398,11 +400,11 @@ RENDER.write = function (box, t) {
 
   box.appendChild(el("div", { "class": "part" }, [el("h3", { text: "A. Your plan (pseudocode)" }),
     el("p", { "class": "hint", text: "One step per line, in plain words, like the plans in steps 1 to 4." }),
-    area("pseudo", "plain", "Remember the price of one drink\n...")]));
+    area("pseudo", "plain", "Step one, in plain words\nStep two\n...")]));
 
   box.appendChild(el("div", { "class": "part" }, [el("h3", { text: "B. Your Java, from memory" }),
     el("p", { "class": "hint", text: "Type it here, or in your editor with AI turned off and paste it back. Just the lines inside main is fine." + (s.sampleTop ? " Remember the import at the top." : "") }),
-    area("java", "", "double price = 4.50;\n...")]));
+    area("java", "", "// your Java here")]));
 
   var sample = el("div");
   var sampleBtn = el("button", { text: "Compare with a sample answer", onclick: function () {
