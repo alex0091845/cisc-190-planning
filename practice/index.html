@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Java practice workflow (prototype)</title>
+  <link rel="stylesheet" href="style.css?v=2026-12-27a">
+</head>
+<body>
+  <main>
+    <section id="home">
+      <h1>Java practice</h1>
+      <p class="sub">Prototype. Each topic has five steps: read a worked example, walk through a second one, drill, put lines in order, then write your own and compare with Copilot.</p>
+      <div id="topic-list"></div>
+    </section>
+
+    <section id="topic" hidden>
+      <div class="topbar">
+        <button id="home-btn" class="link">&larr; Topics</button>
+        <span id="topic-name"></span>
+      </div>
+      <ol id="stepper"></ol>
+      <div id="step"></div>
+      <div class="row nav">
+        <button id="prev-step">Back</button>
+        <button id="next-step" class="primary">Next step</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Plain scripts so the page also works opened straight from a file. Reuses the drill game's highlighter. -->
+  <script src="../drill-game/highlight.js?v=2026-12-27a"></script>
+  <script src="program.js?v=2026-12-27a"></script>
+  <script src="topics/variables.js?v=2026-12-27a"></script>
+  <script src="topics/objects.js?v=2026-12-27a"></script>
+  <script src="practice.js?v=2026-12-27a"></script>
+</body>
+</html>
